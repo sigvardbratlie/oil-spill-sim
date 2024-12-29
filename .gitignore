@@ -1,0 +1,7 @@
+# python stuff
+.venv
+__pycache__
+*DS_store*
+
+# local folder
+*gregor*
