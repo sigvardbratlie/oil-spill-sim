@@ -86,6 +86,8 @@ class TriangleCell(Cell):
     '''
     def __init__(self, index, points):
         super().__init__(index, points)
+        # remove this to disable calculation upon instantiating
+        # this will reduce number of operations, if called only when neccessary
         self.calculate_midpoint()
     
     def __str__(self):
@@ -116,6 +118,8 @@ class LineCell(Cell):
     '''
     def __init__(self, index:int, points:list):
         super().__init__(index, points)
+        # remove this to disable calculation upon instantiating
+        # this will reduce number of operations, if called only when neccessary
         self.calculate_midpoint()
 
     def __str__(self):
