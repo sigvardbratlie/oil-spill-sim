@@ -158,12 +158,13 @@ class Mesh:
 
         # iterate through msh data file
         for i, kind in enumerate(self._msh.cells): # two kinds: 'line' and 'triangle'
-            for point_keys in self._msh.cells[i].data: # list of Point indices
+            if kind.type in ['line', 'triangle']:
+                for point_keys in self._msh.cells[i].data: # list of Point indices
 
-                points = [points_dict[key] for key in point_keys] # map cell Points to a list
-                cell = self._CF(kind.type, cell_index, points) # create the Cell child object
-                self._cells[cell_index] =  cell # map cell to Mesh
-                cell_index += 1 # increase counter
+                    points = [points_dict[key] for key in point_keys] # map cell Points to a list
+                    cell = self._CF(kind.type, cell_index, points) # create the Cell child object
+                    self._cells[cell_index] =  cell # map cell to Mesh
+                    cell_index += 1 # increase counter
         
     def _find_neighbours(self):  
         # find neighbours
