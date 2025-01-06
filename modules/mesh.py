@@ -1,0 +1,62 @@
+'''
+Module with classes needed to represent a mesh grid.
+Code is reused from submission of assignment 5, inf201, fall 2024
+'''
+from modules.meshObjects import Point, CellFactory
+  
+# Container class to represent Mesh grid
+class Meshgrid:
+    '''
+    Container class to represent Mesh grid
+    Params:
+        msh: object returned by meshio.read(.msh-file)
+    '''
+    def __init__(self, msh):
+        # general setup
+        self._msh = msh
+        self._CF = CellFactory()
+
+        # container
+        self._cells = {}
+        self._create_cells() # Populate the container with cells
+        self._find_neighbours() # Popluate the cells with neighbours
+
+    def _create_cells(self):
+        # setup Points in a dict for easy access
+        points_dict = {i: Point(i, x, y) 
+                       for i,(x, y, _) in enumerate(self._msh.points)}
+        
+        # set counter
+        cell_index = 0
+
+        # iterate through msh data file
+        for i, kind in enumerate(self._msh.cells): # two kinds: 'line' and 'triangle'
+            if kind.type in ['line', 'triangle']:
+                for point_keys in self._msh.cells[i].data: # list of Point indices
+
+                    points = [points_dict[key] for key in point_keys] # map cell Points to a list
+                    cell = self._CF(kind.type, cell_index, points) # create the Cell child object
+                    self._cells[cell_index] =  cell # map cell to Mesh
+                    cell_index += 1 # increase counter
+        
+    def _find_neighbours(self):  
+        # find neighbours
+        for cell_index in self._cells.keys(): # iterate through all cells
+            cell = self._cells[cell_index]
+            
+            for key in self._cells.keys(): # iterate through all the cells again
+                if key != cell_index: # skip the current cell with cell_index
+                    cell.store_neighbour(self._cells[key]) # run neighbour check for all cells
+
+
+    def list_neighbours(self, keys=None):
+        '''
+        Method to list cells and their neighbour cells
+        Pass the key argument to print a specific cell
+        with index = key.
+        '''
+        print(f"{'Cell':>5}{'\t'}{'Type'}{'\t\t'}{'Neighbours'}")
+        if not keys:
+            keys = self._cells
+        for key in keys:
+            print(f"{key:>5}{'\t'}{self._cells[key].type}{'\t'}{self._cells[key].neighbours}")
