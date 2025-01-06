@@ -1,0 +1,162 @@
+from abc import ABC, abstractmethod
+
+# points class
+class Point:
+    '''
+    Base class to represent a point on a plane.
+    Params:
+        index: int,
+        x: float
+        y: float
+    '''
+    def __init__(self, index:int, x:float, y:float):
+        self._index = index
+        self._x = x
+        self._y = y
+    
+    @property
+    def x(self):
+        return self._x
+
+    @property
+    def y(self):
+        return self._y
+    
+    def __str__(self):
+        return f'P{self._index}'
+    
+    def __repr__(self):
+        return self.__str__()
+    
+
+# base class
+class Cell(ABC):
+    '''
+    Parent class for different type of Cell objects
+    Abstract method to append correct neighbours:
+        self.store_neighbours()
+    '''
+    def __init__(self, index, points):
+        self._index = index
+        self._points = points
+        self._neighbours = []
+
+        self._midpoint = []
+
+        self.type = self.__class__.__name__
+    
+    @property
+    def neighbours(self):
+        return self._neighbours
+    
+    @property
+    def points(self):
+        return self._points
+    
+    @property
+    def index(self):
+        return self._index
+    
+    @property
+    def midpoint(self):
+        return self._midpoint
+
+    @abstractmethod
+    def store_neighbour(self, cell):
+        pass
+    
+    @abstractmethod
+    def calculate_midpoint(self):
+        pass
+
+    def __str__(self):
+        return f'{self._index}Cell'
+    
+    def __repr__(self):
+        return self.__str__()
+    
+
+# child classes
+class TriangleCell(Cell):
+    '''
+    Class to represent TriangleCell in a Mesh grid
+    Params:
+        index: int
+        points: list[Point], len = 3.
+    '''
+    def __init__(self, index, points):
+        super().__init__(index, points)
+        self.calculate_midpoint()
+    
+    def __str__(self):
+        return f'#{self._index} TriCell'
+    
+    def store_neighbour(self, cell):
+        i = 0 # set counter
+        for point in cell._points: # iterate thoug points of neighbour candidate
+            if point in self._points:
+                i += 1
+        if i > 1: # a neighbour is found
+            self._neighbours.append(cell)
+    
+    def calculate_midpoint(self):
+        x, y = 0, 0
+        for point in self.points:
+            x += point.x
+            y += point.y
+        self._midpoint = x/3, y/3    
+
+
+class LineCell(Cell):
+    '''
+    Class to represent LineCell in a Mesh grid
+    Params:
+        index: int
+        points: list[Point], len = 2.
+    '''
+    def __init__(self, index:int, points:list):
+        super().__init__(index, points)
+        self.calculate_midpoint()
+
+    def __str__(self):
+        return f'#{self._index} LinCell'
+
+    def store_neighbour(self, cell):
+        i = 0 # set counter
+        for point in cell._points: # iterate throug points in possible neighbour
+            if point in self._points:
+                i += 1
+        if i == 0: # not a neighbour
+            return
+        elif i == 1 and type(cell) != LineCell: # not a neighbour
+            return
+        self._neighbours.append(cell)
+
+
+    def calculate_midpoint(self):
+        x, y = 0, 0
+        for point in self.points:
+            x += point.x
+            y += point.y
+        self._midpoint = x/2, y/2
+
+
+# factory class
+class CellFactory:
+    '''
+    Factory class to create Cell children on the fly
+    Call self with params:
+        kind: str 'triangle'|'line'
+        index: int
+        points: List[Points] len = 2 for 'line' or 3 for 'triangle'
+    '''
+    def __init__(self):
+        self._kind = {
+            'triangle': TriangleCell,
+            'line': LineCell
+        }
+    def create(self, kind:str, index, points) -> TriangleCell|LineCell:
+        return self._kind[kind](index, points)
+    
+    def __call__(self, *args, **kwds) -> TriangleCell|LineCell:
+        return self.create(*args, **kwds)
