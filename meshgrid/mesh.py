@@ -17,7 +17,15 @@ class Point:
         self._index = index
         self._x = x
         self._y = y
+    
+    @property
+    def x(self):
+        return self._x
 
+    @property
+    def y(self):
+        return self._y
+    
     def __str__(self):
         return f'P{self._index}'
     
@@ -37,6 +45,8 @@ class Cell(ABC):
         self._points = points
         self._neighbours = []
 
+        self._midpoint = []
+
         self.type = self.__class__.__name__
     
     @property
@@ -50,9 +60,17 @@ class Cell(ABC):
     @property
     def index(self):
         return self._index
+    
+    @property
+    def midpoint(self):
+        return self._midpoint
 
     @abstractmethod
     def store_neighbour(self, cell):
+        pass
+    
+    @abstractmethod
+    def calculate_midpoint(self):
         pass
 
     def __str__(self):
@@ -73,6 +91,9 @@ class TriangleCell(Cell):
     def __init__(self, index, points):
         super().__init__(index, points)
     
+    def __str__(self):
+        return f'#{self._index} TriCell'
+    
     def store_neighbour(self, cell):
         i = 0 # set counter
         for point in cell._points: # iterate thoug points of neighbour candidate
@@ -81,8 +102,12 @@ class TriangleCell(Cell):
         if i > 1: # a neighbour is found
             self._neighbours.append(cell)
     
-    def __str__(self):
-        return f'#{self._index} TriCell'
+    def calculate_midpoint(self):
+        x, y = 0, 0
+        for point in self.points:
+            x += point.x
+            y += point.y
+        self._midpoint = x/3, y/3    
 
 
 class LineCell(Cell):
@@ -108,6 +133,14 @@ class LineCell(Cell):
         elif i == 1 and type(cell) != LineCell: # not a neighbour
             return
         self._neighbours.append(cell)
+
+
+    def calculate_midpoint(self):
+        x, y = 0, 0
+        for point in self.points:
+            x += point.x
+            y += point.y
+        self._midpoint = x/2, y/2
 
 
 # factory class
