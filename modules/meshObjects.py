@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from settings.geometry import calc_triangle_area
 
 # points class
 class Point:
@@ -41,7 +42,7 @@ class Cell(ABC):
         self._points = points
         self._neighbours = []
 
-        self._midpoint = []
+        self._centerpoint = None
 
         self.type = self.__class__.__name__
     
@@ -58,15 +59,15 @@ class Cell(ABC):
         return self._index
     
     @property
-    def midpoint(self):
-        return self._midpoint
+    def centerpoint(self):
+        return self._centerpoint
 
     @abstractmethod
     def store_neighbour(self, cell):
         pass
     
     @abstractmethod
-    def calculate_midpoint(self):
+    def calculate_centerpoint(self):
         pass
 
     def __str__(self):
@@ -86,9 +87,9 @@ class TriangleCell(Cell):
     '''
     def __init__(self, index, points):
         super().__init__(index, points)
-        # remove this to disable calculation upon instantiating
-        # this will reduce number of operations, if called only when neccessary
-        self.calculate_midpoint()
+        
+        self.area = None
+        self.calculate_centerpoint() # calculate the center point coordinates
     
     def __str__(self):
         return f'#{self._index} TriCell'
@@ -101,13 +102,23 @@ class TriangleCell(Cell):
         if i > 1: # a neighbour is found
             self._neighbours.append(cell)
     
-    def calculate_midpoint(self):
+    def calculate_centerpoint(self):
         x, y = 0, 0
         for point in self.points:
             x += point.x
             y += point.y
-        self._midpoint = x/3, y/3    
+        self._centerpoint = x/3, y/3    
 
+    def get_coordinates(self):
+        coordinates = []
+        for point in self.points:
+            coordinates.append([point.x, point.y])
+        return coordinates
+    
+    def calc_area(self):
+        coordinates = self.get_coordinates()
+        area = calc_triangle_area(coordinates)
+        return area
 
 class LineCell(Cell):
     '''
@@ -120,7 +131,7 @@ class LineCell(Cell):
         super().__init__(index, points)
         # remove this to disable calculation upon instantiating
         # this will reduce number of operations, if called only when neccessary
-        self.calculate_midpoint()
+        self.calculate_centerpoint()
 
     def __str__(self):
         return f'#{self._index} LinCell'
@@ -137,12 +148,12 @@ class LineCell(Cell):
         self._neighbours.append(cell)
 
 
-    def calculate_midpoint(self):
+    def calculate_centerpoint(self):
         x, y = 0, 0
         for point in self.points:
             x += point.x
             y += point.y
-        self._midpoint = x/2, y/2
+        self._centerpoint = x/2, y/2
 
 
 # factory class
