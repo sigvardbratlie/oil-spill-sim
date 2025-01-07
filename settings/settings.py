@@ -1,2 +1,3 @@
 # initial setting
-FLOW_FUNCTION = None
+def flowfunction(x, y):
+    return y - 0.2*x, -y
