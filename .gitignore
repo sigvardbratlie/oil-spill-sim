@@ -18,5 +18,7 @@ __pycache__
 *gege*
 /gege
 
+#pycharm systemfiles
+**/*.idea
 
 
