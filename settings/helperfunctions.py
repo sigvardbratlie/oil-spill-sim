@@ -1,4 +1,4 @@
-# module to handle geometry calculations
+# module for helper functions
 import numpy as np
 
 def calc_triangle_area(coordinates:list):
@@ -18,3 +18,11 @@ def flux_function(Cell_index1, Cell_index2, nu, v):
     if dot > 0:
         return Cell_index1.oil * dot
     return Cell_index2.oil * dot
+
+
+# Pythagorian length of a vector
+def length(x, y):
+    V = np.array([x, y])
+    return np.linalg.norm(V)
+
+

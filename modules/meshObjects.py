@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from settings.geometry import calc_triangle_area
+from settings.helperfunctions import calc_triangle_area
 from settings.settings import flowfunction
 
 # points class
