@@ -18,8 +18,13 @@ class Meshgrid:
 
         # container
         self._cells = {}
+
+        # init methods
         self._create_cells() # Populate the container with cells
         self._find_neighbours() # Popluate the cells with neighbours
+    
+    def __call__(self, index:int):
+        return self._cells[index]
 
     def _create_cells(self):
         # setup Points in a dict for easy access
