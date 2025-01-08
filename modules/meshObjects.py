@@ -88,7 +88,7 @@ class TriangleCell(Cell):
     def __init__(self, index, points):
         super().__init__(index, points)
         
-        self.area = None
+        self._area = None
         self.calculate_centerpoint() # calculate the center point coordinates
     
     def __str__(self):
@@ -117,8 +117,13 @@ class TriangleCell(Cell):
     
     def calc_area(self):
         coordinates = self.get_coordinates()
-        area = calc_triangle_area(coordinates)
-        return area
+        self._area = calc_triangle_area(coordinates)
+        return self._area
+    
+    @property
+    def area(self):
+        return self._area
+
 
 class LineCell(Cell):
     '''
