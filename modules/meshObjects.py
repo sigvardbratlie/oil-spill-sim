@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from settings.geometry import calc_triangle_area
+from settings.settings import flowfunction
 
 # points class
 class Point:
@@ -43,6 +44,7 @@ class Cell(ABC):
         self._neighbours = []
 
         self._centerpoint = None
+        self._amount = 0 # this is the container to be updated through time. i.e. oil
 
         self.type = self.__class__.__name__
     
@@ -61,6 +63,10 @@ class Cell(ABC):
     @property
     def centerpoint(self):
         return self._centerpoint
+    
+    @property
+    def amount(self):
+        return self._amount
 
     @abstractmethod
     def store_neighbour(self, cell):
@@ -89,7 +95,11 @@ class TriangleCell(Cell):
         super().__init__(index, points)
         
         self._area = None
-        self.calculate_centerpoint() # calculate the center point coordinates
+        self._velocity = 0
+
+        # inti methods
+        self.calculate_centerpoint() # calculate and update the center point coordinates
+        self.calculate_velocity()
     
     def __str__(self):
         return f'#{self._index} TriCell'
@@ -115,14 +125,24 @@ class TriangleCell(Cell):
             coordinates.append([point.x, point.y])
         return coordinates
     
-    def calc_area(self):
+    def calculate_area(self):
         coordinates = self.get_coordinates()
         self._area = calc_triangle_area(coordinates)
         return self._area
     
+    def calculate_velocity(self):
+        x, y = self._centerpoint
+        self._velocity = flowfunction(x, y)
+        return self._velocity
+
     @property
     def area(self):
         return self._area
+    
+    @property
+    def velocity(self):
+        return self._velocity
+    
 
 
 class LineCell(Cell):
@@ -134,8 +154,7 @@ class LineCell(Cell):
     '''
     def __init__(self, index:int, points:list):
         super().__init__(index, points)
-        # remove this to disable calculation upon instantiating
-        # this will reduce number of operations, if called only when neccessary
+
         self.calculate_centerpoint()
 
     def __str__(self):
