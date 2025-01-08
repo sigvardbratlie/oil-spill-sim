@@ -54,6 +54,10 @@ class Cell(ABC):
         return self._neighbours
     
     @property
+    def neighbors(self):
+        return self._neighbours
+    
+    @property
     def points(self):
         return self._points
     
