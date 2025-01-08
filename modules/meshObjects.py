@@ -119,10 +119,6 @@ class TriangleCell(Cell):
     def area(self):
         return self._area
     
-    @property
-    def velocity(self):
-        return self._velocity
-    
     def __str__(self):
         return f'#{self._index} TriCell'
     
