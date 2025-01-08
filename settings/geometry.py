@@ -12,3 +12,9 @@ def calc_triangle_area(coordinates:list):
     return 0.5 * abs(determinant)
 
 
+# Pseudo code - need to be implemented with correct attributes
+def flux_function(Cell_index1, Cell_index2, nu, v):
+    dot = np.dot(nu, v)
+    if dot > 0:
+        return Cell_index1.oil * dot
+    return Cell_index2.oil * dot
