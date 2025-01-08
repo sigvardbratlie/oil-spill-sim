@@ -2,6 +2,7 @@
 Module with classes needed to represent a mesh grid.
 Code is reused from submission of assignment 5, inf201, fall 2024
 '''
+import meshio
 from modules.meshObjects import Point, CellFactory
   
 # Container class to represent Mesh grid
@@ -11,9 +12,9 @@ class Meshgrid:
     Params:
         msh: object returned by meshio.read(.msh-file)
     '''
-    def __init__(self, msh):
+    def __init__(self, filepath):
         # general setup
-        self._msh = msh
+        self._msh = meshio.read(filepath)
         self._CF = CellFactory()
 
         # container
