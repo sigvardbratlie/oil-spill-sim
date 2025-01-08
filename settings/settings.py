@@ -1,4 +1,7 @@
-# initial setting
+# initial settings
+MESHFILE = 'resources/bay.msh' # location of meshfile relative to root
+
+# function for flow field calculation
 def flowfunction(x, y):
     return y - 0.2*x, -x
 
