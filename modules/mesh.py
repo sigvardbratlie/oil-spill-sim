@@ -66,8 +66,8 @@ class Meshgrid:
         Pass the key argument to print a specific cell
         with index = key.
         '''
-        print(f"{'Cell':>5}{'\t'}{'Type'}{'\t\t'}{'Neighbours'}")
+        print(f"{'Cell':>5}\t{'Type'}\t\t{'Neighbours'}")
         if not keys:
             keys = self._cells
         for key in keys:
-            print(f"{key:>5}{'\t'}{self._cells[key].type}{'\t'}{self._cells[key].neighbours}")
+            print(f"{key:>5}\t{self._cells[key].type}\t{self._cells[key].neighbours}")
