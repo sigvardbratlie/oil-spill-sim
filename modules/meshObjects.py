@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from settings.helperfunctions import calc_triangle_area
+from settings.helperfunctions import calc_triangle_area, spill
 from settings.settings import flowfunction
 
 # points class
@@ -114,6 +114,7 @@ class TriangleCell(Cell):
         # init methods
         self.calculate_centerpoint() # calculate and update the center point coordinates
         self.calculate_velocity()
+        self.calculate_initial_amount()
     
     @property
     def area(self):
@@ -153,8 +154,12 @@ class TriangleCell(Cell):
         self._velocity = flowfunction(x, y)
         return self._velocity
 
-    
-
+    def calculate_initial_amount(self):
+        x, y = self._centerpoint
+        amount = spill(x, y)
+        if amount > 10e-4:
+            self._amount = amount
+            return self._amount
 
 class LineCell(Cell):
     '''
