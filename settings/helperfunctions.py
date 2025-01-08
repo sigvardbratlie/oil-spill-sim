@@ -12,6 +12,20 @@ def calc_triangle_area(coordinates:list):
 
     return 0.5 * abs(determinant)
 
+def calc_scaled_normal_vector(coordinates:list):
+    outward_vector = []
+    for pts_inx in range(3):
+        x1, y1 = coordinates[pts_inx]
+        x2, y2 = coordinates[(pts_inx+1) % 3]
+        dx = x2 - x1
+        dy = y2 - y1
+        edge_vector = np.array([dx, dy])
+        edge_length = np.linalg.norm(edge_vector)
+        normal_vector = np.array([dy, -dx])
+        normal_length = np.linalg.norm(normal_vector)
+        scaled_vector = normal_vector / normal_length * edge_length
+        outward_vector.append(scaled_vector)
+    return outward_vector
 
 # Pseudo code - need to be implemented with correct attributes
 def flux_function(Cell_index1, Cell_index2, nu, v):
