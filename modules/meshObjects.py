@@ -24,6 +24,10 @@ class Point:
     def y(self):
         return self._y
     
+    @property
+    def index(self):
+        return self._index
+    
     def __str__(self):
         return f'P{self._index}'
     
@@ -115,6 +119,7 @@ class TriangleCell(Cell):
         self.calculate_centerpoint() # calculate and update the center point coordinates
         self.calculate_velocity()
         self.calculate_initial_amount()
+        self.calculate_area()
     
     @property
     def area(self):
@@ -160,6 +165,7 @@ class TriangleCell(Cell):
         if amount > 10e-4:
             self._amount = amount
             return self._amount
+        self._amount = amount # remove this if threshold is to be used
 
 class LineCell(Cell):
     '''
