@@ -43,10 +43,13 @@ class Cell(ABC):
         self._index = index
         self._points = points
         self._neighbours = []
+        
         self._area = None
         self._centerpoint = None
+        
         self._amount = 0 # this is the container to be updated through time. i.e. oil
-
+        self._velocity = 0
+        
         self.type = self.__class__.__name__
     
     @property
@@ -77,6 +80,10 @@ class Cell(ABC):
     def area(self):
         return self._area
     
+    @property
+    def velocity(self):
+        return self._velocity
+    
     @abstractmethod
     def store_neighbour(self, cell):
         pass
@@ -103,12 +110,18 @@ class TriangleCell(Cell):
     '''
     def __init__(self, index, points):
         super().__init__(index, points)
-        
-        self._velocity = 0
 
         # init methods
         self.calculate_centerpoint() # calculate and update the center point coordinates
         self.calculate_velocity()
+    
+    @property
+    def area(self):
+        return self._area
+    
+    @property
+    def velocity(self):
+        return self._velocity
     
     def __str__(self):
         return f'#{self._index} TriCell'
@@ -144,13 +157,6 @@ class TriangleCell(Cell):
         self._velocity = flowfunction(x, y)
         return self._velocity
 
-    @property
-    def area(self):
-        return self._area
-    
-    @property
-    def velocity(self):
-        return self._velocity
     
 
 
