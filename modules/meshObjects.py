@@ -43,7 +43,7 @@ class Cell(ABC):
         self._index = index
         self._points = points
         self._neighbours = []
-
+        self._area = None
         self._centerpoint = None
         self._amount = 0 # this is the container to be updated through time. i.e. oil
 
@@ -69,6 +69,10 @@ class Cell(ABC):
     def amount(self):
         return self._amount
 
+    @property
+    def area(self):
+        return self._area
+    
     @abstractmethod
     def store_neighbour(self, cell):
         pass
@@ -82,8 +86,8 @@ class Cell(ABC):
     
     def __repr__(self):
         return self.__str__()
-  
-    
+
+
 
 # child classes
 class TriangleCell(Cell):
@@ -96,10 +100,9 @@ class TriangleCell(Cell):
     def __init__(self, index, points):
         super().__init__(index, points)
         
-        self._area = None
         self._velocity = 0
 
-        # inti methods
+        # init methods
         self.calculate_centerpoint() # calculate and update the center point coordinates
         self.calculate_velocity()
     
