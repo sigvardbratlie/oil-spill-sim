@@ -31,6 +31,7 @@ class Point:
         return self.__str__()
     
 
+
 # base class
 class Cell(ABC):
     '''
@@ -81,6 +82,7 @@ class Cell(ABC):
     
     def __repr__(self):
         return self.__str__()
+  
     
 
 # child classes
