@@ -4,7 +4,6 @@ from settings.settings import INITIAL_SPILL_LOCATION
 
 def calc_triangle_area(coordinates:list):
     a = np.array(coordinates)
-    print(a)
     a = np.hstack((a, np.ones((3,1))))
 
     # calculate the determinant
@@ -13,6 +12,7 @@ def calc_triangle_area(coordinates:list):
     return 0.5 * abs(determinant)
 
 def calc_scaled_normal_vector(coordinates:list):
+    """NOT USABLE P.T."""
     outward_vector = []
     for pts_inx in range(3):
         x1, y1 = coordinates[pts_inx]
@@ -29,6 +29,7 @@ def calc_scaled_normal_vector(coordinates:list):
 
 # Pseudo code - need to be implemented with correct attributes
 def flux_function(Cell_index1, Cell_index2, nu, v):
+    """NOT USABLE P.T."""
     dot = np.dot(nu, v)
     if dot > 0:
         return Cell_index1.oil * dot
