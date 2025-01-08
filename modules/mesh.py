@@ -22,9 +22,14 @@ class Meshgrid:
         # init methods
         self._create_cells() # Populate the container with cells
         self._find_neighbours() # Popluate the cells with neighbours
+
+        self._index = 0 # for iteration purposes
     
     def __call__(self, index:int):
         return self._cells[index]
+    
+    def __iter__(self):
+        return iter(self._cells.values())
 
     def _create_cells(self):
         # setup Points in a dict for easy access
