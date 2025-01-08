@@ -9,17 +9,16 @@ class PlotMesh:
         self._mesh = mesh
         self._startpoint = mesh._startpoint
         self._fishing_zone = mesh._fishing_zone
-        self._points = mesh._points
-        self._x = [p._x for p in mesh._points]
-        self._y = [p._y for p in mesh._points]
+        self._points = mesh.points
+        self._x = [p._x for p in mesh.points]
+        self._y = [p._y for p in mesh.points]
         self.tri_id = []
-        self.oil = []
+        self.amount = []
         for cell in mesh._cells.values():
             if isinstance(cell, TriangleCell):
                 triangle = [self.points.index(p) for p in cell._points]
                 self.tri_id.append(triangle)
-                self.oil.append(cell.oil)
-        self.startpoint = 0
+                self.amount.append(cell.amount)
         self.flowfunction = mesh.flowfunction
 
     @property
@@ -44,9 +43,9 @@ class PlotMesh:
     def y(self):
         return self._y
 
-    def plot_mesh(self,view_oil=False):
+    def plot_mesh(self,view_amount=False):
         plt.figure(figsize=(10, 10))
-        if view_oil:
+        if view_amount:
             plt.tripcolor(self.x, self.y, self.tri_id, facecolors=self.oil, cmap='plasma')
         plt.triplot(self.x, self.y, self.tri_id, 'g-', alpha=0.6)
         plt.colorbar()
