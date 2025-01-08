@@ -22,7 +22,7 @@ class Meshgrid:
 
         # init methods
         self._create_cells() # Populate the container with cells
-        self._find_neighbours() # Popluate the cells with neighbours
+        #self._find_neighbours() # Popluate the cells with neighbours
 
         self._index = 0 # for iteration purposes
     
