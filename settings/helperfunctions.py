@@ -58,12 +58,13 @@ def calc_scaled_normal_vector(points_list:list, centerpoint:tuple):
 
 # Pseudo code - need to be implemented with correct attributes
 def avg_velocity(v1:tuple[float,float], v2:tuple[float,float]) -> tuple[float,float]:
-    x =( v1[0] + v2[0]) / 2
-    y = (v1[1] + v2[1]) / 2
-    return (x, y)
+    x1, y1 = v1
+    x2, y2 = v2
+    
+    return (x1+x2)/2, (y1 + y2)/2
 
 
-def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float],nu:tuple[float,float]) -> tuple[float,float]:
+def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float],nu:np.ndarray) -> tuple[float,float]:
     """
     :param amount_1: amount in cell of interest
     :param amount_2: amount in cell 2 (neighbour of interest)
@@ -72,7 +73,7 @@ def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float
     :param nu: corresponding outer normal vector for the neighbour cell of interest
     :return: flux between the two cells
     """
-    v = avg_velocity(v1, v2)
+    v = np.array(avg_velocity(v1, v2))
     dot = np.dot(nu, v)
     if dot > 0:
         return amount_1 * dot
