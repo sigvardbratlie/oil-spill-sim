@@ -52,7 +52,7 @@ class Cell(ABC):
         self._centerpoint = None
         
         self._amount = 0 # this is the container to be updated through time. i.e. oil
-        self._velocity = 0
+        self._velocity = 0,0
         
         self.type = self.__class__.__name__
     
@@ -185,9 +185,11 @@ class TriangleCell(Cell):
         for neighbor, scaled_normal in self.neighbors:
             v1 = self.velocity
             v2 = neighbor.velocity
-            flux = flux_function(self.amount, neighbor.amount, v1, v2)
+            flux = flux_function(self.amount, neighbor.amount, v1, v2, scaled_normal)
 
             up = up - deltatime/self.area * flux
+        
+        self._amount += up
 
 
 class LineCell(Cell):
@@ -224,7 +226,7 @@ class LineCell(Cell):
             y += point.y
         self._centerpoint = x/2, y/2
     
-    def update_amount(self):
+    def update_amount(self, deltatime):
         # for extendable purposes
         # the amount in LineCells dont change for this task
         pass
