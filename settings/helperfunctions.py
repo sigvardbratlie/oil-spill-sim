@@ -11,6 +11,15 @@ def calc_triangle_area(coordinates:list):
 
     return 0.5 * abs(determinant)
 
+
+# function to calculate initial spread of spill
+def spill(x, y):
+    x_star = np.array(INITIAL_SPILL_LOCATION)
+    x = np.array((x, y))
+    x, y = x-x_star
+    return np.exp(-(abs(length(x, y))**2)/0.01)
+
+
 # Pythagorian length of a vector
 def length(x, y):
     V = np.array([x, y])
@@ -46,7 +55,14 @@ def calc_scaled_normal_vector(points_list:list, centerpoint:tuple):
     scaled_vector = normal_vector / normal_length * edge_length
     return scaled_vector
 
+
 # Pseudo code - need to be implemented with correct attributes
+def avg_velocity(v1:tuple[float,float], v2:tuple[float,float]) -> tuple[float,float]:
+    x =( v1[0] + v2[0]) / 2
+    y = (v1[1] + v2[1]) / 2
+    return (x, y)
+
+
 def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float],nu:tuple[float,float]) -> tuple[float,float]:
     """
     :param amount_1: amount in cell of interest
@@ -62,16 +78,4 @@ def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float
         return amount_1 * dot
     return amount_2 * dot
 
-def avg_velocity(v1:tuple[float,float], v2:tuple[float,float]) -> tuple[float,float]:
-    x =( v1[0] + v2[0]) / 2
-    y = (v1[1] + v2[1]) / 2
-    return (x, y)
-
-
-# function to calculate initial spread of spill
-def spill(x, y):
-    x_star = np.array(INITIAL_SPILL_LOCATION)
-    x = np.array((x, y))
-    x, y = x-x_star
-    return np.exp(-(abs(length(x, y))**2)/0.01)
     
