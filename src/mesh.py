@@ -5,6 +5,7 @@ Code is reused from submission of assignment 5, inf201, fall 2024
 import meshio
 import numpy as np
 from src.meshObjects import Point, CellFactory
+from src.plotter import plot_mesh
   
 # Container class to represent Mesh grid
 class Meshgrid:
@@ -86,4 +87,7 @@ class Meshgrid:
         
         return x, y, cells, amount
         
+    def plot(self):
+        x, y, c, a = self.get_plot_data()
+        return plot_mesh(x, y, c, a)
 
