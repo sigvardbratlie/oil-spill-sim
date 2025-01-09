@@ -35,7 +35,6 @@ class Point:
         return self.__str__()
     
 
-
 # base class
 class Cell(ABC):
     '''
@@ -103,7 +102,6 @@ class Cell(ABC):
         return self.__str__()
 
 
-
 # child classes
 class TriangleCell(Cell):
     '''
@@ -167,6 +165,7 @@ class TriangleCell(Cell):
             return self._amount
         self._amount = amount # remove this if threshold is to be used
 
+
 class LineCell(Cell):
     '''
     Class to represent LineCell in a Mesh grid
@@ -217,7 +216,7 @@ class CellFactory:
             'line': LineCell
         }
     
-    def register(self, kind:str, cell_type:Cell):
+    def register(self, kind:str, cell_type:Cell) -> None:
         '''method to later extend functionality to other CellTypes'''
         self._kind[kind] = cell_type
 
