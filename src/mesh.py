@@ -3,6 +3,7 @@ Module with classes needed to represent a mesh grid.
 Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
+import numpy as np
 from src.meshObjects import Point, CellFactory
   
 # Container class to represent Mesh grid
@@ -50,6 +51,7 @@ class Meshgrid:
                     self._cells[cell_index] =  cell # map cell to Mesh
                     cell_index += 1 # increase counter
         
+
     def _find_neighbours(self):  
         # find neighbours
         for cell_index in self._cells.keys(): # iterate through all cells
@@ -71,3 +73,17 @@ class Meshgrid:
             keys = self._cells
         for key in keys:
             print(f"{key:>5}\t{self._cells[key].type}\t{self._cells[key].neighbours}")
+
+    def get_plot_data(self) -> tuple:
+        points = self._msh.points
+        x, y = points[:,0], points[:,1]
+        
+        cells, amount = [], []
+        for cell in self._cells.values():
+            if cell.area: # only triangle cells have area
+                cells.append([int(point.index) for point in cell])
+                amount.append(cell.amount)
+        
+        return x, y, cells, amount
+        
+
