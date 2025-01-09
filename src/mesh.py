@@ -3,7 +3,7 @@ Module with classes needed to represent a mesh grid.
 Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
-from modules.meshObjects import Point, CellFactory
+from src.meshObjects import Point, CellFactory
   
 # Container class to represent Mesh grid
 class Meshgrid:

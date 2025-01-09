@@ -1,8 +1,8 @@
 import matplotlib.patches as patches
 import numpy as np
 import matplotlib.pyplot as plt
-from modules.mesh import *
-from modules.meshObjects import *
+from src.mesh import *
+from src.meshObjects import *
 
 class PlotMesh:
     def __init__(self,mesh:Meshgrid):
