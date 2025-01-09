@@ -56,15 +56,13 @@ def calc_scaled_normal_vector(points_list:list, centerpoint:tuple):
     return scaled_vector
 
 
-# Pseudo code - need to be implemented with correct attributes
 def avg_velocity(v1:tuple[float,float], v2:tuple[float,float]) -> tuple[float,float]:
     x1, y1 = v1
     x2, y2 = v2
-    
     return (x1+x2)/2, (y1 + y2)/2
 
 
-def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float],nu:np.ndarray) -> tuple[float,float]:
+def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float],nu:np.ndarray) -> float:
     """
     This must be rewritten. Code has been modified.
 
