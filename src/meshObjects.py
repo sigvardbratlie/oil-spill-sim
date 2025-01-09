@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from settings.helperfunctions import calc_triangle_area, spill
+from settings.helperfunctions import *
 from settings.settings import flowfunction
 
 # points class
@@ -15,6 +15,7 @@ class Point:
         self._index = index
         self._x = x
         self._y = y
+        self.coordinate = x,y
     
     @property
     def x(self):
@@ -95,6 +96,10 @@ class Cell(ABC):
     def calculate_centerpoint(self):
         pass
 
+    @abstractmethod
+    def update_amount(self):
+        pass
+
     def set_amount(self, value:float|int) -> None:
         self._amount = value
 
@@ -132,13 +137,17 @@ class TriangleCell(Cell):
     def __str__(self):
         return f'{self._index} TriCell {self.amount}'
     
-    def store_neighbour(self, cell):
-        i = 0 # set counter
-        for point in cell._points: # iterate thoug points of neighbour candidate
+    def store_neighbour(self, ncell):
+        shared_points = []
+        for point in ncell._points: # iterate thoug points of neighbour candidate
             if point in self._points:
-                i += 1
-        if i > 1: # a neighbour is found
-            self._neighbours.append(cell)
+                shared_points.append(point.coordinate)
+
+        if len(shared_points) > 1: # a neighbour is found
+            # calc scaled normal vector
+
+            scaled_normal = calc_scaled_normal_vector(shared_points, self.centerpoint)
+            self._neighbours.append((ncell, scaled_normal))
     
     def calculate_centerpoint(self):
         x, y = 0, 0
@@ -170,6 +179,15 @@ class TriangleCell(Cell):
             self._amount = amount
             return self._amount
         self._amount = amount # remove this if threshold is to be used
+
+    def update_amount(self, deltatime):
+        up = 0
+        for neighbor, scaled_normal in self.neighbors:
+            v1 = self.velocity
+            v2 = neighbor.velocity
+            flux = flux_function(self.amount, neighbor.amount, v1, v2)
+
+            up = up - deltatime/self.area * flux
 
 
 class LineCell(Cell):
@@ -205,6 +223,11 @@ class LineCell(Cell):
             x += point.x
             y += point.y
         self._centerpoint = x/2, y/2
+    
+    def update_amount(self):
+        # for extendable purposes
+        # the amount in LineCells dont change for this task
+        pass
 
 
 # factory class
