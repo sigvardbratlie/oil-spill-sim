@@ -71,12 +71,24 @@ def calc_scaled_normal_vector_tmp(p1:list, p1_index:int, p2:list, p2_index:int, 
     return outward_vector
 
 # Pseudo code - need to be implemented with correct attributes
-def flux_function(Cell_index1, Cell_index2, nu, v):
-    """NOT USABLE P.T."""
+def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float],nu:tuple[float,float]) -> tuple[float,float]:
+    """
+    :param amount_1: amount in cell 1
+    :param amount_2: amount in cell 2 (neighbour of interest)
+    :nu: corresponding outer normal vector for the neighbour cell of interest
+    :v: velocity vector at the center point of the neighbour cell of interest
+    """
+    v = avg_velocity(v1, v2)
     dot = np.dot(nu, v)
     if dot > 0:
-        return Cell_index1.oil * dot
-    return Cell_index2.oil * dot
+        return amount_1 * dot
+    return amount_2 * dot
+
+def avg_velocity(v1:tuple[float,float], v2:tuple[float,float]) -> tuple[float,float]:
+    x =( v1[0] + v2[0]) / 2
+    y = (v1[1] + v2[1]) / 2
+    return (x, y)
+
 
 # Pythagorian length of a vector
 def length(x, y):
