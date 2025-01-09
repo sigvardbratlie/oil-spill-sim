@@ -216,6 +216,10 @@ class CellFactory:
             'triangle': TriangleCell,
             'line': LineCell
         }
+    
+    def register(self, kind:str, cell_type:Cell):
+        self._kind[kind] = cell_type
+        
     def create(self, kind:str, index, points) -> TriangleCell|LineCell:
         return self._kind[kind](index, points)
     
