@@ -127,7 +127,7 @@ class TriangleCell(Cell):
         return self._area
     
     def __str__(self):
-        return f'#{self._index} TriCell'
+        return f'{self._index} TriCell {self.amount}'
     
     def store_neighbour(self, cell):
         i = 0 # set counter
