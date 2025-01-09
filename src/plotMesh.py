@@ -5,37 +5,21 @@ from src.mesh import *
 from src.meshObjects import *
 
 class PlotMesh:
-    def __init__(self,mesh:Meshgrid):
-        self._mesh = mesh
+    def __init__(self,input:tuple):
         self._startpoint = mesh._startpoint
         self._fishing_zone = mesh._fishing_zone
-        self._points = mesh.points
-        self._x = [p._x for p in mesh.points]
-        self._y = [p._y for p in mesh.points]
-        self.tri_id = []
-        self.amount = []
-        for cell in mesh._cells.values():
-            if isinstance(cell, TriangleCell):
-                triangle = [self.points.index(p) for p in cell._points]
-                self.tri_id.append(triangle)
-                self.amount.append(cell.amount)
+        self._x = input[0]
+        self._y = input[1]
+        self.tri_id = input[2]
+        self.amount = input[3]
         self.flowfunction = mesh.flowfunction
 
     @property
-    def mesh(self):
-        return self._mesh
-    @property
     def startpoint(self):
         return self._startpoint
-    @startpoint.setter
-    def startpoint(self, value):
-        self._startpoint = value
     @property
     def fishing_zone(self):
         return self._fishing_zone
-    @property
-    def points(self):
-        return self._points
     @property
     def x(self):
         return self._x
@@ -46,7 +30,7 @@ class PlotMesh:
     def plot_mesh(self,view_amount=False):
         plt.figure(figsize=(10, 10))
         if view_amount:
-            plt.tripcolor(self.x, self.y, self.tri_id, facecolors=self.oil, cmap='plasma')
+            plt.tripcolor(self.x, self.y, self.tri_id, facecolors=self.amount, cmap='plasma')
         plt.triplot(self.x, self.y, self.tri_id, 'g-', alpha=0.6)
         plt.colorbar()
         plt.axis('equal')
@@ -84,6 +68,6 @@ class PlotMesh:
 
 if __name__ == '__main__':
     mesh = Meshgrid('bay.msh')
-    plot = PlotMesh(mesh)
+    # plot = PlotMesh()
 
 
