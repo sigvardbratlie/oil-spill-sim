@@ -4,7 +4,7 @@ Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
 from .meshObjects import Point, CellFactory
-from .plotter import plot_mesh
+
   
 # Container class to represent Mesh grid
 class Meshgrid:
@@ -23,7 +23,7 @@ class Meshgrid:
 
         # init methods
         self._create_cells() # Populate the container with cells
-        #self._find_neighbours() # Popluate the cells with neighbours
+        self._find_neighbours() # Popluate the cells with neighbours
 
         self._index = 0 # for iteration purposes
     
@@ -51,7 +51,6 @@ class Meshgrid:
                     self._cells[cell_index] =  cell # map cell to Mesh
                     cell_index += 1 # increase counter
         
-
     def _find_neighbours(self):  
         # find neighbours
         for cell_index in self._cells.keys(): # iterate through all cells
@@ -60,7 +59,6 @@ class Meshgrid:
             for key in self._cells.keys(): # iterate through all the cells again
                 if key != cell_index: # skip the current cell with cell_index
                     cell.store_neighbour(self._cells[key]) # run neighbour check for all cells
-
 
     def get_plot_data(self) -> tuple:
         points = self._msh.points
@@ -72,16 +70,11 @@ class Meshgrid:
                 cells.append([int(point.index) for point in cell])
                 amount.append(cell.amount)
         
-        return x, y, cells, amount
-        
+        return x, y, cells, amount   
 
-    def plot(self):
-        x, y, c, a = self.get_plot_data()
-        return plot_mesh(x, y, c, a)
-    
-    def run(self, deltatime:float):
+    def step(self, deltatime:float):
         for cell in self:
-            cell.area and cell.update_amount(deltatime) # only TriCells
+            cell.area and cell.update_amount(deltatime) # only update TriCells
 
     def save_current_state(self, filename):
         with open(filename, 'w') as file:
@@ -90,7 +83,6 @@ class Meshgrid:
             for cell in self._cells.values():
                 file.write(str(cell) + '\n')
 
-
     def load_state(self, filename):
         with open(filename, 'r') as file:
             HEADER = file.readline()
@@ -98,16 +90,3 @@ class Meshgrid:
 
             for i, kind, amount in cells:
                 self._cells[int(i)].set_amount(float(amount))
-
-
-    # def list_neighbours(self, keys=None):
-    #     '''
-    #     Method to list cells and their neighbour cells
-    #     Pass the key argument to print a specific cell
-    #     with index = key.
-    #     '''
-    #     print(f"{'Cell':>5}\t{'Type'}\t\t{'Neighbours'}")
-    #     if not keys:
-    #         keys = self._cells
-    #     for key in keys:
-    #         print(f"{key:>5}\t{self._cells[key].type}\t{self._cells[key].neighbours}")
