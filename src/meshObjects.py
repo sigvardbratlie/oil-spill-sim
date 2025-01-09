@@ -182,7 +182,7 @@ class LineCell(Cell):
         self.calculate_centerpoint()
 
     def __str__(self):
-        return f'#{self._index} LinCell'
+        return f'{self._index} LinCell {self.amount}'
 
     def store_neighbour(self, cell):
         i = 0 # set counter
