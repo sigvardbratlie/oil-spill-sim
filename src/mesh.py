@@ -3,9 +3,8 @@ Module with classes needed to represent a mesh grid.
 Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
-import numpy as np
-from src.meshObjects import Point, CellFactory
-from src.plotter import plot_mesh
+from .meshObjects import Point, CellFactory
+from .plotter import plot_mesh
   
 # Container class to represent Mesh grid
 class Meshgrid:
@@ -63,17 +62,17 @@ class Meshgrid:
                     cell.store_neighbour(self._cells[key]) # run neighbour check for all cells
 
 
-    def list_neighbours(self, keys=None):
-        '''
-        Method to list cells and their neighbour cells
-        Pass the key argument to print a specific cell
-        with index = key.
-        '''
-        print(f"{'Cell':>5}\t{'Type'}\t\t{'Neighbours'}")
-        if not keys:
-            keys = self._cells
-        for key in keys:
-            print(f"{key:>5}\t{self._cells[key].type}\t{self._cells[key].neighbours}")
+    # def list_neighbours(self, keys=None):
+    #     '''
+    #     Method to list cells and their neighbour cells
+    #     Pass the key argument to print a specific cell
+    #     with index = key.
+    #     '''
+    #     print(f"{'Cell':>5}\t{'Type'}\t\t{'Neighbours'}")
+    #     if not keys:
+    #         keys = self._cells
+    #     for key in keys:
+    #         print(f"{key:>5}\t{self._cells[key].type}\t{self._cells[key].neighbours}")
 
     def get_plot_data(self) -> tuple:
         points = self._msh.points
@@ -90,4 +89,18 @@ class Meshgrid:
     def plot(self):
         x, y, c, a = self.get_plot_data()
         return plot_mesh(x, y, c, a)
+    
+    def save_current_state(self, filename):
+        with open(filename, 'w') as file:
+            #file.write(self.curent_timestep, self.delta_t)
+            file.write('HEADER\n')
+            for cell in self._cells.values():
+                file.write(str(cell) + '\n')
 
+    def load_state(self, filename):
+        with open(filename, 'r') as file:
+            HEADER = file.readline()
+            cells = [line.strip().split() for line in file.readlines()]
+
+            for i, kind, amount in cells:
+                self._cells[int(i)].set_amount(float(amount))
