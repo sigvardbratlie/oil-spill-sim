@@ -95,6 +95,9 @@ class Cell(ABC):
     def calculate_centerpoint(self):
         pass
 
+    def set_amount(self, value:float|int) -> None:
+        self._amount = value
+
     def __str__(self):
         return f'{self._index}Cell'
     
