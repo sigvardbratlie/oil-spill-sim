@@ -66,6 +66,8 @@ def avg_velocity(v1:tuple[float,float], v2:tuple[float,float]) -> tuple[float,fl
 
 def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float],nu:np.ndarray) -> tuple[float,float]:
     """
+    This must be rewritten. Code has been modified.
+
     :param amount_1: amount in cell of interest
     :param amount_2: amount in cell 2 (neighbour of interest)
     :param v1: velocity vector at the center point of the cell of interest
