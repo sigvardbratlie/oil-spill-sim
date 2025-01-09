@@ -74,16 +74,22 @@ class Meshgrid:
         
         return x, y, cells, amount
         
+
     def plot(self):
         x, y, c, a = self.get_plot_data()
         return plot_mesh(x, y, c, a)
     
+    def run(self, deltatime:float):
+        for cell in self:
+            cell.area and cell.update_amount(deltatime) # only TriCells
+
     def save_current_state(self, filename):
         with open(filename, 'w') as file:
             #file.write(self.curent_timestep, self.delta_t)
             file.write('HEADER\n')
             for cell in self._cells.values():
                 file.write(str(cell) + '\n')
+
 
     def load_state(self, filename):
         with open(filename, 'r') as file:
