@@ -21,4 +21,5 @@ __pycache__
 #pycharm systemfiles
 **/*.idea
 
-
+# program output
+*.gif
