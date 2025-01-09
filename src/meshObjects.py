@@ -100,6 +100,9 @@ class Cell(ABC):
     
     def __repr__(self):
         return self.__str__()
+    
+    def __iter__(self):
+        return iter(self._points)
 
 
 # child classes
