@@ -93,7 +93,11 @@ class Meshgrid:
             for i, kind, amount in cells:
                 self._cells[int(i)].set_amount(float(amount))
 
-    def cells_fishing_zone(self,fishing_zone) -> list[TriangleCell]:
+    def cells_fishing_zone(self,fishing_zone:dict[str:any]) -> list[TriangleCell]:
+        '''
+        :param fishing_zone: dictionary from settings file.
+        :return returns a list of cells that are within the fishing zone
+        '''
         x_u = fishing_zone['width']
         y_u = fishing_zone['height']
         x_l = fishing_zone['anchor_point'][0]
@@ -107,6 +111,11 @@ class Meshgrid:
         return cells
     
     def get_total_amount(self,cells: Optional[list[TriangleCell]] = None) -> float:
+        '''
+        The function calculates the total amount for the mesh by default.
+        :param cells: optional input for calculation total amount for list of TriangleCells
+        :return total amount
+        '''
         total_amount = 0
         if cells:
             for cell in cells:
