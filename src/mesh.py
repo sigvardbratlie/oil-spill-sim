@@ -15,10 +15,11 @@ class Meshgrid:
     Params:
         msh: object returned by meshio.read(.msh-file)
     '''
-    def __init__(self, filepath):
+    def __init__(self, cfg):
         # general setup
-        self._msh = meshio.read(filepath)
+        self._msh = meshio.read(cfg['mesh'])
         self._CF = CellFactory()
+        self._init_loc = cfg['geometry']['spill_location']
 
         # container
         self._cells = {}
@@ -51,6 +52,7 @@ class Meshgrid:
                     points = [points_dict[key] for key in point_keys] # map cell Points to a list
                     cell = self._CF(kind.type, cell_index, points) # create the Cell child object
                     self._cells[cell_index] =  cell # map cell to Mesh
+                    self._cells[cell_index].calculate_initial_amount(self._init_loc)
                     cell_index += 1 # increase counter
         
     def _find_neighbours(self):  

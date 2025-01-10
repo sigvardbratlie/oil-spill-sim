@@ -52,7 +52,7 @@ class Cell(ABC):
         self._centerpoint = None
         
         self._amount = 0 # this is the container to be updated through time. i.e. oil
-        self._velocity = 0,0
+        self._velocity = 0, 0
         
         self.type = self.__class__.__name__
     
@@ -96,6 +96,7 @@ class Cell(ABC):
     def calculate_centerpoint(self):
         pass
 
+
     @abstractmethod
     def update_amount(self):
         pass
@@ -127,7 +128,7 @@ class TriangleCell(Cell):
         # init methods
         self.calculate_centerpoint() # calculate and update the center point coordinates
         self.calculate_velocity()
-        self.calculate_initial_amount()
+        #self.calculate_initial_amount()
         self.calculate_area()
     
     @property
@@ -173,9 +174,9 @@ class TriangleCell(Cell):
         self._velocity = flowfunction(x, y)
         return self._velocity
 
-    def calculate_initial_amount(self) -> float:
+    def calculate_initial_amount(self, init_loc:tuple|list) -> float:
         x, y = self._centerpoint
-        amount = spill(x, y)
+        amount = init_amount(x, y, init_loc)
         self._amount = amount
 
     def update_amount(self, deltatime) -> None:
@@ -224,7 +225,10 @@ class LineCell(Cell):
             y += point.y
         self._centerpoint = x/2, y/2
     
-    def update_amount(self, deltatime):
+    def calculate_initial_amount(self, init_loc:tuple|list) -> float:
+        pass
+
+    def update_amount(self):
         # for extendable purposes
         # the amount in LineCells dont change for this task
         pass

@@ -6,7 +6,7 @@ import matplotlib.tri as tri
 
 class Solver:
     def __init__(self, cfg):
-        self._mesh = Meshgrid(cfg['mesh'])
+        self._mesh = Meshgrid(cfg)
         
         try:
             # general plot setup
