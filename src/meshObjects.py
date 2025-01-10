@@ -149,30 +149,31 @@ class TriangleCell(Cell):
             scaled_normal = calc_scaled_normal_vector(shared_points, self.centerpoint)
             self._neighbours.append((ncell, scaled_normal))
     
-    def calculate_centerpoint(self):
+    def calculate_centerpoint(self)-> tuple[float,float]:
         x, y = 0, 0
         for point in self.points:
             x += point.x
             y += point.y
-        self._centerpoint = x/3, y/3    
+        self._centerpoint = x/3, y/3
+        return self._centerpoint
 
-    def get_coordinates(self):
+    def get_coordinates(self) -> list[tuple[float,float]]:
         coordinates = []
         for point in self.points:
-            coordinates.append([point.x, point.y])
+            coordinates.append((point.x, point.y))
         return coordinates
     
-    def calculate_area(self):
+    def calculate_area(self) -> float:
         coordinates = self.get_coordinates()
         self._area = calc_triangle_area(coordinates)
         return self._area
     
-    def calculate_velocity(self):
+    def calculate_velocity(self) -> tuple[float,float]:
         x, y = self._centerpoint
         self._velocity = flowfunction(x, y)
         return self._velocity
 
-    def calculate_initial_amount(self):
+    def calculate_initial_amount(self) -> float:
         x, y = self._centerpoint
         amount = spill(x, y)
         if amount > 10e-4:
@@ -180,7 +181,7 @@ class TriangleCell(Cell):
             return self._amount
         self._amount = amount # remove this if threshold is to be used
 
-    def update_amount(self, deltatime):
+    def update_amount(self, deltatime) -> None:
         up = 0
         for neighbor, scaled_normal in self.neighbors:
             v1 = self.velocity
