@@ -18,3 +18,7 @@ for path in pathlib.Path(__file__).parent.glob('*.toml'):
         value = tomllib.load(fp)
         presets.append(value)
 
+# values need to be verified:
+    # test existance of different required elements, i.e. start time and file loc.
+    # see issue board
+
