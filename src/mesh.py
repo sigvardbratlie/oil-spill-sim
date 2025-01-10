@@ -3,7 +3,9 @@ Module with classes needed to represent a mesh grid.
 Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
-from .meshObjects import Point, CellFactory
+from .meshObjects import Point, CellFactory,TriangleCell
+from config.settings import fishing_zone
+from typing import Optional
 
   
 # Container class to represent Mesh grid
@@ -90,3 +92,35 @@ class Meshgrid:
 
             for i, kind, amount in cells:
                 self._cells[int(i)].set_amount(float(amount))
+
+    def cells_fishing_zone(self,fishing_zone:dict[str:any]) -> list[TriangleCell]:
+        '''
+        :param fishing_zone: dictionary from settings file.
+        :return returns a list of cells that are within the fishing zone
+        '''
+        x_u = fishing_zone['width']
+        y_u = fishing_zone['height']
+        x_l = fishing_zone['anchor_point'][0]
+        y_l = fishing_zone['anchor_point'][1]
+        cells = []
+        for cell in self:
+            if isinstance(cell,TriangleCell):
+                for point in cell:
+                    if x_l<point.x<x_u and y_l<point.y<y_u and cell not in cells:
+                        cells.append(cell)
+        return cells
+    
+    def get_total_amount(self,cells: Optional[list[TriangleCell]] = None) -> float:
+        '''
+        The function calculates the total amount for the mesh by default.
+        :param cells: optional input for calculation total amount for list of TriangleCells
+        :return total amount
+        '''
+        total_amount = 0
+        if cells:
+            for cell in cells:
+                total_amount += cell.amount
+        else:
+            for cell in self:
+                total_amount += cell.amount
+        return total_amount
