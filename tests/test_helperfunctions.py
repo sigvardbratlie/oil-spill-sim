@@ -11,6 +11,13 @@ def test_state_vector() -> tuple[float,float]:
     return x,y
 
 @pytest.fixture(scope='module')
+def test_state_points(test_state_vector):
+    shared_point = []
+    for _ in range(2):
+        shared_point.append(test_state_vector)
+    return shared_point
+
+@pytest.fixture(scope='module')
 def test_state_vectorlist(test_state_vector):
     coor_list = []
     for _ in range(3):
@@ -33,8 +40,14 @@ def test_length(test_state_vector):
     assert res != None, 'Output is None'
     assert isinstance(res,float), 'Length is not float'
 
-def test_normal_vectors():
-    pass
+@pytest.mark.parametrize("points_list, centerpoint, result_normal_vector", 
+    [([(1, 1), (4, 1)], (7 / 3, -1 / 3), np.array([0, 3])),
+     ([(2, 2), (6, 2)], (4, 0), np.array([0, 4]))
+    ])
+
+def test_normal_vectors(points_list,centerpoint,result_normal_vector):
+    cal_normal_vector = calc_scaled_normal_vector(points_list, centerpoint)
+    assert np.array_equal(result_normal_vector, cal_normal_vector), "Output is wrong"
 
 def test_avg_velocity(test_state_vector):
     v1 = test_state_vector
