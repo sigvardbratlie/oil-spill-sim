@@ -19,11 +19,16 @@ class Meshgrid:
         # general setup
         self._msh = meshio.read(cfg['mesh'])
         self._CF = CellFactory()
-        self._init_loc = cfg['geometry']['spill_location']
 
         # container
         self._cells = {}
+        self._init_loc = cfg['geometry']['spill_location']
 
+        # fishinggrounds
+        self._fish_area = cfg['geometry']['fishing_grounds']
+        self._fish_cells = []
+        self._total_amount = 0
+        
         # init methods
         self._create_cells() # Populate the container with cells
         self._find_neighbours() # Popluate the cells with neighbours
@@ -51,8 +56,16 @@ class Meshgrid:
 
                     points = [points_dict[key] for key in point_keys] # map cell Points to a list
                     cell = self._CF(kind.type, cell_index, points) # create the Cell child object
-                    self._cells[cell_index] =  cell # map cell to Mesh
-                    self._cells[cell_index].calculate_initial_amount(self._init_loc)
+                    cell.calculate_initial_amount(self._init_loc)
+                    
+                    # append cells within the fishing grounds
+                    x1, y1 = cell.centerpoint
+                    (_,x2), (_,y2) = self._fish_area
+                    if (x1 <= x2) and (y1 <= y2):
+                        self._fish_cells.append(cell)
+        
+                    self._cells[cell_index] = cell # map cell to Mesh
+
                     cell_index += 1 # increase counter
         
     def _find_neighbours(self):  
@@ -95,34 +108,37 @@ class Meshgrid:
             for i, kind, amount in cells:
                 self._cells[int(i)].set_amount(float(amount))
 
-    def cells_fishing_zone(self,fishing_zone:dict[str:any]) -> list[TriangleCell]:
-        '''
-        :param fishing_zone: dictionary from settings file.
-        :return returns a list of cells that are within the fishing zone
-        '''
-        x_u = fishing_zone['width']
-        y_u = fishing_zone['height']
-        x_l = fishing_zone['anchor_point'][0]
-        y_l = fishing_zone['anchor_point'][1]
-        cells = []
-        for cell in self:
-            if isinstance(cell,TriangleCell):
-                for point in cell:
-                    if x_l<point.x<x_u and y_l<point.y<y_u and cell not in cells:
-                        cells.append(cell)
-        return cells
+    def calc_total_amount(self):
+        return sum([cell.amount for cell in self._fish_cells])
     
-    def get_total_amount(self,cells: Optional[list[TriangleCell]] = None) -> float:
-        '''
-        The function calculates the total amount for the mesh by default.
-        :param cells: optional input for calculation total amount for list of TriangleCells
-        :return total amount
-        '''
-        total_amount = 0
-        if cells:
-            for cell in cells:
-                total_amount += cell.amount
-        else:
-            for cell in self:
-                total_amount += cell.amount
-        return total_amount
+    # def cells_fishing_zone(self,fishing_zone:dict[str:any]) -> list[TriangleCell]:
+    #     '''
+    #     :param fishing_zone: dictionary from settings file.
+    #     :return returns a list of cells that are within the fishing zone
+    #     '''
+    #     x_u = fishing_zone['width']
+    #     y_u = fishing_zone['height']
+    #     x_l = fishing_zone['anchor_point'][0]
+    #     y_l = fishing_zone['anchor_point'][1]
+    #     cells = []
+    #     for cell in self:
+    #         if isinstance(cell,TriangleCell):
+    #             for point in cell:
+    #                 if x_l<point.x<x_u and y_l<point.y<y_u and cell not in cells:
+    #                     cells.append(cell)
+    #     return cells
+    
+    # def get_total_amount(self,cells: Optional[list[TriangleCell]] = None) -> float:
+    #     '''
+    #     The function calculates the total amount for the mesh by default.
+    #     :param cells: optional input for calculation total amount for list of TriangleCells
+    #     :return total amount
+    #     '''
+    #     total_amount = 0
+    #     if cells:
+    #         for cell in cells:
+    #             total_amount += cell.amount
+    #     else:
+    #         for cell in self:
+    #             total_amount += cell.amount
+    #     return total_amount
