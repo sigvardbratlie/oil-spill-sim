@@ -18,5 +18,8 @@ __pycache__
 *gege*
 /gege
 
+#pycharm systemfiles
+**/*.idea
 
-
+# program output
+*.gif
