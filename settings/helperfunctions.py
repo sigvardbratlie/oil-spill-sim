@@ -2,7 +2,7 @@
 import numpy as np
 from settings.settings import INITIAL_SPILL_LOCATION
 
-def calc_triangle_area(coordinates:list):
+def calc_triangle_area(coordinates:list) -> float:
     a = np.array(coordinates)
     a = np.hstack((a, np.ones((3,1))))
 
