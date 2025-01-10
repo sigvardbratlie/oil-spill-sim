@@ -31,7 +31,6 @@ def calc_scaled_normal_vector(points_list:list, centerpoint:tuple):
     use two point as input to calculate the scaled_normal_vector
     
     """
-    outward_vector = {}
     center_x, center_y = centerpoint # unpacking the centerpoint coordinate tuple
     # calculate the norm vector by default in the clockwise direction.
     dx, dy = (points_list[0][0] - points_list[1][0], points_list[0][1] - points_list[1][1])
