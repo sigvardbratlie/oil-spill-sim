@@ -1,6 +1,6 @@
 import sys
 sys.path.append("..")
-from config.helperfunctions import *
+from src.helperfunctions import *
 import pytest
 import numpy as np
 

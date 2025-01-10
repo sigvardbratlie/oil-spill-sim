@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
-from config.helperfunctions import *
-from config.settings import flowfunction
+from src.helperfunctions import *
+# from config.settings import flowfunction
 
 # points class
 class Point:
@@ -176,10 +176,7 @@ class TriangleCell(Cell):
     def calculate_initial_amount(self) -> float:
         x, y = self._centerpoint
         amount = spill(x, y)
-        if amount > 10e-4:
-            self._amount = amount
-            return self._amount
-        self._amount = amount # remove this if threshold is to be used
+        self._amount = amount
 
     def update_amount(self, deltatime) -> None:
         up = 0

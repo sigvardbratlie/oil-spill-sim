@@ -1,39 +1,73 @@
 from .mesh import Meshgrid
-from config.settings import * # replace with TOML config
 
 import matplotlib.pyplot as plt
 from matplotlib.animation import PillowWriter
 import matplotlib.tri as tri
 
 class Solver:
-    def __init__(self, filepath):
-        self._mesh = Meshgrid(filepath)
+    def __init__(self, cfg):
+        self._mesh = Meshgrid(cfg['mesh'])
+        
+        try:
+            # general plot setup
+            self._dt = cfg['IO']['deltatime']
+            self._endtime = cfg['IO']['end_time']
+            self._cmap = cfg['IO']['cmap']
+
+            # animation setup
+            self._start_time = cfg['animate']['start_time']
+            if self._start_time:
+                self.load_file = cfg['load_file']
+                self.load_state()
+
+            self._fps = cfg['animate']['writeFrequecy']
+            self._length = cfg['animate']['length']
+
+            self._outpath = cfg['name'] + '.gif'
+        except:
+            raise ImportError(
+                'Inconsistent config file ... '
+            )
+
     
     def plot(self):
+        while self._start_time < self._endtime:
+            self._start_time += self._dt
+            self._mesh.step(self._dt)
+
         x, y, cells, amounts = self._mesh.get_plot_data()
         fig, ax = plt.subplots()
         tri_collection = tri.Triangulation(x, y, cells)
-        tpc = ax.tripcolor(tri_collection, facecolors=amounts, cmap='plasma')
+        tpc = ax.tripcolor(tri_collection, facecolors=amounts, cmap=self._cmap)
         fig.colorbar(tpc)
+        plt.title(f'Oilspill, t={self._endtime}, dt={self._dt}')
         plt.show()
 
-    def animate(self, FPS:int, seconds:float, outpath='test.gif', deltatime:float=0.01):
-        writer = PillowWriter(FPS)
+    def animate(self):
+        writer = PillowWriter(self._fps)
         fig, ax = plt.subplots()
 
-        with writer.saving(fig, outpath, 100):
-            for i in range(FPS * seconds):
+        with writer.saving(fig, self._outpath, 100):
+            for i in range(int(self._fps * self._length)):
                 x, y, cells, amounts = self._mesh.get_plot_data()
 
                 tri_collection = tri.Triangulation(x, y, cells)
                 ax.tripcolor(tri_collection, facecolors=amounts, cmap='plasma', label=f'')
-                ax.set_title(f'time:{round(i//FPS):<10} dt={deltatime} t={round(i*deltatime,1):<10}')
+                ax.set_title(
+                    f'time:{round(i//self._fps):<10} dt={self._dt} t={round(i*self._dt,1):<10}'
+                    )
                 writer.grab_frame()
 
-                self._mesh.step(deltatime)
+                self._mesh.step(self._dt)
+    
+    def run(self):
+        self._fps and self.animate()
+        self._fps or self.plot()
 
     def save(self):
         pass
 
-    def load(self):
-        pass
+    def load_state(self):
+        raise ModuleNotFoundError(
+            'Load method not implemented'
+        )

@@ -1,0 +1,18 @@
+# default configuration
+name = 'default'
+mesh = 'resources/bay.msh'
+load_file = '' # must be provided if animate.start_time > 0.0
+
+[geometry]
+spill_location = [0.35, 0.45]
+fishing_grounds = [[0.0, 0.45], [0.0, 0.2]]
+
+[animate]
+writeFrequecy = '' # if no value provided, no video is produced. Only a single plot
+length = 2.0 # lengt of video in seconds
+start_time = 0.0
+
+[IO]
+cmap = 'viridis' # recommended: plasma for gif and viridis for png
+deltatime = 0.01
+end_time = 0.0
