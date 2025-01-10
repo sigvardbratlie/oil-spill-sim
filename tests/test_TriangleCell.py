@@ -1,7 +1,7 @@
 import sys
-sys.path.append("..")
 import pytest
 import numpy as np
+sys.path.append("..")
 from src.meshObjects import TriangleCell,Point
 
 @pytest.fixture(scope='module')
@@ -14,7 +14,6 @@ def test_state_xy():
     np.float64(0.4681511010504064)]
     return X,Y
 
-
 @pytest.fixture(scope='module')
 def test_state(test_state_xy):
     x,y = test_state_xy
@@ -23,29 +22,49 @@ def test_state(test_state_xy):
         points.append(Point(i,X,Y))
     return TriangleCell(0,points)
 
-def test_area():
-    pass
-def test_amount():
-    pass
-def test_centerpoint():
-    pass
-def test_velocity():
-    pass
+def test_point_constructor(test_state_xy):
+    p = Point(0,test_state_xy[0],test_state_xy[0])
+    assert p.x != None, 'x coordinate is None'
+    assert p.y != None, 'y coordinate is None'
+    assert p.index != None, 'index is None'
 
-def test_constructor(test_state,test_state_xy):
+def test_area(test_state,test_state_xy):
+    x,y = test_state_xy[0],test_state_xy[1]
+    a = (x[0]*(y[1]-y[2])+x[1]*(y[2]-y[0])+x[2]*(y[0]-y[1]))/2
+    res = test_state.calculate_area()
+    assert res > 0, 'output less than zero'
+    assert isinstance(res,float), 'output is not float'
+    assert np.isclose(res,a), 'wrong output'
+def test_amount(test_state):
+    res = test_state.calculate_initial_amount()
+    assert res > 0, 'output less than zero'
+    assert isinstance(res,float), 'output is not float'
+def test_centerpoint(test_state,test_state_xy):
     x,y = test_state_xy
     xc = 0
     yc = 0
     for X,Y in zip(x,y):
         xc += X / 3
         yc += Y / 3
-    print(xc,yc)
-    print(test_state.centerpoint)
+    res = test_state.calculate_centerpoint()
+    assert res != None, 'output is None'
+    assert isinstance(res,tuple),'output is not tuple'
+    assert np.allclose(res,(xc,yc)), 'wrong output'
+def test_velocity(test_state):
+    res = test_state.calculate_velocity()
+    assert res != None, 'output is None'
+    assert isinstance(res,tuple),'output is not tuple'
+def test_get_coordinates(test_state):
+    res = test_state.get_coordinates()
+    assert isinstance(res,list), 'output not a list'
+    assert len(res[0])==2,'output has not 2 points'
+def test_update_amount(test_state):
+    pass
 
+def test_triangle_constructor(test_state):
     assert test_state.index != None, 'index is None'
     assert len(test_state.points) == 3, 'point list is not len(3)'
     assert test_state.centerpoint != None, 'center point not calculated'
-    assert np.allclose(test_state.centerpoint,(xc,yc))
     assert isinstance(test_state.centerpoint,tuple)
     assert test_state.amount > 0, 'oil amount not correctly initiated'
     assert isinstance(test_state.velocity,tuple), 'velocity not a tuple'
