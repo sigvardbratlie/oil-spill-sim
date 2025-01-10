@@ -1,6 +1,6 @@
 # module for helper functions
 import numpy as np
-from settings.settings import INITIAL_SPILL_LOCATION
+from config.settings import INITIAL_SPILL_LOCATION
 
 def calc_triangle_area(coordinates:list) -> float:
     a = np.array(coordinates)

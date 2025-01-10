@@ -1,5 +1,5 @@
 from .mesh import Meshgrid
-from settings.settings import * # replace with TOML config
+from config.settings import * # replace with TOML config
 
 import matplotlib.pyplot as plt
 from matplotlib.animation import PillowWriter

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
-from settings.helperfunctions import *
-from settings.settings import flowfunction
+from config.helperfunctions import *
+from config.settings import flowfunction
 
 # points class
 class Point:
