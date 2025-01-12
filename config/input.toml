@@ -1,5 +1,5 @@
 # default configuration
-name = 'default'
+name = 'input_default'
 mesh = 'resources/bay.msh'
 load_file = '' # must be provided if animate.start_time > 0.0
 
