@@ -224,6 +224,7 @@ class LineCell(Cell):
             x += point.x
             y += point.y
         self._centerpoint = x/2, y/2
+        return self._centerpoint
     
     def calculate_initial_amount(self, init_loc:tuple|list) -> float:
         pass
