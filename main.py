@@ -1,8 +1,43 @@
-from src.solver import Solver
+import argparse
 import config
+from src.solver import Solver
+
+
+class Main:
+    def __init__(self):
+        self._args = None
+        self._parse_args()
+
+    def _parse_args(self):
+        parser = argparse.ArgumentParser()
+        group = parser.add_mutually_exclusive_group(required=False)
+
+        # this will find all toml files in project_folder tree
+        group.add_argument('-a', '--find_all', action='store_true')
+
+        # unless folder name is provided as well
+        group.add_argument('-f', '--folder', nargs=1)
+
+        # or a specific file path is provided
+        # the program should default to read 'input.toml'
+        group.add_argument('-c', '--config_file', nargs=1, default=['config/input.toml'])
+        
+        self._args = parser.parse_args()
+
+    def run(self):
+        if self._args.find_all:
+            for cfg in config.All():
+                print(cfg)
+
+        elif self._args.folder:
+            for cfg in config.InFolder(self._args.folder[0]):
+                print(cfg)
+        
+        else:
+            for cfg in config.File(self._args.config_file[0]):
+                Solver(cfg)
+
 
 if __name__ == '__main__':
-    for cfg in config.presets:
-        main = Solver(cfg)
-        main.run()
-        break
+    main = Main()
+    main.run()

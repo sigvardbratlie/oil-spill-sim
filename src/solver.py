@@ -28,6 +28,9 @@ class Solver:
             raise ImportError(
                 'Inconsistent config file ... '
             )
+        
+        # run solver upon instatiation
+        self.run()
 
     
     def plot(self):
@@ -35,6 +38,8 @@ class Solver:
             self._start_time += self._dt
             self._mesh.step(self._dt)
 
+        print('I am here!')
+        
         x, y, cells, amounts = self._mesh.get_plot_data()
         fig, ax = plt.subplots()
         tri_collection = tri.Triangulation(x, y, cells)
