@@ -3,8 +3,9 @@ Module with classes needed to represent a mesh grid.
 Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
-from .meshObjects import Point, CellFactory,TriangleCell
-  
+from .meshObjects import Point, CellFactory
+
+
 # Container class to represent Mesh grid
 class Meshgrid:
     '''
@@ -19,20 +20,20 @@ class Meshgrid:
 
         # container
         self._cells = {}
-        self._init_loc = cfg['geometry']['spill_location']
+        self._init_loc = cfg['geometry']['start_point']
 
         # fishinggrounds
-        self._fish_area = cfg['geometry']['fishing_grounds']
+        self._fish_area = cfg['geometry']['area_of_interest']
         self._fish_cells = []
         self._total_amount = 0
         
         # init methods
-        self._create_cells() # Populate the container with cells
-        self._find_neighbours() # Popluate the cells with neighbours
+        self._create_cells()  # Populate the container with cells
+        self._find_neighbours()  # Popluate the cells with neighbours
 
-        self._index = 0 # for iteration purposes
+        self._index = 0  # for iteration purposes
     
-    def __call__(self, index:int):
+    def __call__(self, index: int):
         return self._cells[index]
     
     def __iter__(self):
@@ -107,35 +108,3 @@ class Meshgrid:
 
     def calc_total_amount(self):
         return sum([cell.amount for cell in self._fish_cells])
-    
-    # def cells_fishing_zone(self,fishing_zone:dict[str:any]) -> list[TriangleCell]:
-    #     '''
-    #     :param fishing_zone: dictionary from settings file.
-    #     :return returns a list of cells that are within the fishing zone
-    #     '''
-    #     x_u = fishing_zone['width']
-    #     y_u = fishing_zone['height']
-    #     x_l = fishing_zone['anchor_point'][0]
-    #     y_l = fishing_zone['anchor_point'][1]
-    #     cells = []
-    #     for cell in self:
-    #         if isinstance(cell,TriangleCell):
-    #             for point in cell:
-    #                 if x_l<point.x<x_u and y_l<point.y<y_u and cell not in cells:
-    #                     cells.append(cell)
-    #     return cells
-    
-    # def get_total_amount(self,cells: Optional[list[TriangleCell]] = None) -> float:
-    #     '''
-    #     The function calculates the total amount for the mesh by default.
-    #     :param cells: optional input for calculation total amount for list of TriangleCells
-    #     :return total amount
-    #     '''
-    #     total_amount = 0
-    #     if cells:
-    #         for cell in cells:
-    #             total_amount += cell.amount
-    #     else:
-    #         for cell in self:
-    #             total_amount += cell.amount
-    #     return total_amount
