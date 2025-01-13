@@ -5,10 +5,13 @@ from src.mesh import Meshgrid
 from src.meshObjects import TriangleCell, LineCell,Point
 import tomllib
 import numpy as np
+from pathlib import Path
 
 @pytest.fixture(scope='module')
 def test_state():
-    config = tomllib.load('./config/input.toml')
+    path = Path(".") / 'config/input.toml'
+    with path.open(mode='rb') as fp:
+        config = tomllib.load(fp)
     mesh = Meshgrid(config)
     return mesh
 
