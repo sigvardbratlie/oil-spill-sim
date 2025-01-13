@@ -4,10 +4,11 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import PillowWriter
 import matplotlib.tri as tri
 
+
 class Solver:
     def __init__(self, cfg):
         self._mesh = Meshgrid(cfg)
-        
+
         try:
             # general plot setup
             self._dt = cfg['IO']['deltatime']
@@ -24,28 +25,29 @@ class Solver:
             self._length = cfg['animate']['length']
 
             self._outpath = cfg['name'] + '.gif'
-        except:
+
+        except KeyError:
             raise ImportError(
                 'Inconsistent config file ... '
             )
-        
+
         # run solver upon instatiation
         self.run()
 
-    
     def plot(self):
         while self._start_time < self._endtime:
             self._start_time += self._dt
             self._mesh.step(self._dt)
 
-        print('I am here! And I have not implemented display of oil amount in the plot')
-        
+        print('not implemented display of oil amount in the plot')
+
         x, y, cells, amounts = self._mesh.get_plot_data()
         fig, ax = plt.subplots(1, 2, figsize=(12, 4))
         tri_collection = tri.Triangulation(x, y, cells)
-        tpc = ax[0].tripcolor(tri_collection, facecolors=amounts, cmap=self._cmap)
+        tpc = ax[0].tripcolor(
+            tri_collection, facecolors=amounts, cmap=self._cmap)
         fig.colorbar(tpc)
-        
+
         plt.title(f', t={self._endtime}, dt={self._dt}')
         plt.show()
 
@@ -58,14 +60,16 @@ class Solver:
                 x, y, cells, amounts = self._mesh.get_plot_data()
 
                 tri_collection = tri.Triangulation(x, y, cells)
-                ax.tripcolor(tri_collection, facecolors=amounts, cmap='plasma', label=f'')
+                ax.tripcolor(tri_collection, facecolors=amounts, cmap='plasma')
                 ax.set_title(
-                    f'time:{round(i//self._fps):<10} dt={self._dt} t={round(i*self._dt,1):<10}'
-                    )
+                    f'time:{round(i//self._fps):<10}\
+                        dt={self._dt}\
+                          t={round(i*self._dt, 1):<10}'
+                          )
                 writer.grab_frame()
 
                 self._mesh.step(self._dt)
-    
+
     def run(self):
         self._fps and self.animate()
         self._fps or self.plot()
