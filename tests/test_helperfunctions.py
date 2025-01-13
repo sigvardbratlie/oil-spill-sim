@@ -2,6 +2,8 @@ import sys
 sys.path.append("..")
 from src.helperfunctions import *
 import pytest
+import tomllib
+from pathlib import Path
 import numpy as np
 
 @pytest.fixture(scope='module')
@@ -9,6 +11,14 @@ def test_state_vector() -> tuple[float,float]:
     x = np.random.random()
     y = np.random.random()
     return x,y
+
+@pytest.fixture(scope='module')
+def test_state_cfg():
+    path = Path(".") / 'config/input.toml'
+    print(path.resolve())
+    with path.open(mode='rb') as fp:
+        cfg = tomllib.load(fp)
+    return cfg
 
 @pytest.fixture(scope='module')
 def test_state_points(test_state_vector):
@@ -30,8 +40,8 @@ def test_triangle_area(test_state_vectorlist):
     assert res != None, 'area is not None'
     assert isinstance(res,float), 'area is not float' 
 
-def test_spill():
-    res = spill(0.33,0.20)
+def test_initial_amount(test_state_cfg):
+    res = init_amount(0.33,0.20,test_state_cfg['geometry']['start_point'])
     assert res != None, 'Output is None'
     assert isinstance(res,float), 'spill value is not float'
 

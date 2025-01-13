@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 import src.helperfunctions as H
-# from config.settings import flowfunction
 
 
 # points class
