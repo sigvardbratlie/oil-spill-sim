@@ -23,6 +23,7 @@ __pycache__
 
 # program output
 *.gif
+*.txt
 
 # VSCode stuff
 .vscode
