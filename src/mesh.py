@@ -4,6 +4,7 @@ Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
 from .meshObjects import Point, CellFactory
+import numpy as np
 
 
 # Container class to represent Mesh grid
@@ -107,4 +108,21 @@ class Meshgrid:
                 self._cells[int(i)].set_amount(float(amount))
 
     def calc_total_amount(self):
-        self._total_amount = sum([cell.amount for cell in self._aoi_cells])
+        return sum([cell.amount for cell in self._aoi_cells])
+    
+    def check_if_above_zero(self,deltatime):
+        for cell in self:
+            if cell.area:
+                if not cell.check_above_zero_cell(deltatime):
+                    return False
+        return True
+    
+    def calculate_max_dt(self,from_=0,to_=0.006,step=1000):
+        '''
+        calculate the critical value for deltatime. Define a desired range and step
+        '''
+        dt_val = np.linspace(from_,to_,step)
+        for dt in dt_val:
+            if not self.check_if_above_zero(dt):
+                return dt
+        return to_

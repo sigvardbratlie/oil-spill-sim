@@ -4,15 +4,15 @@ import pytest
 import numpy as np
 from src.mesh import Meshgrid
 from src.meshObjects import TriangleCell,LineCell
-from config.settings import fishing_zone
 from pathlib import Path
-import meshio
-import toml
+import tomllib
 from collections.abc import Iterable
 
 @pytest.fixture(scope='module')
 def test_state():
-    config = toml.load('./config/input.toml')
+    path = Path(".") / 'config/input.toml'
+    with path.open(mode='rb') as fp:
+        config = tomllib.load(fp)
     mesh = Meshgrid(config)
     return mesh
 
@@ -38,3 +38,17 @@ def test_get_plot_data(test_state):
     assert isinstance(y,np.ndarray), 'y is not an numpy array'
     assert isinstance(cells,list), 'cells is not an list'
     assert isinstance(amount,list), 'amount is not an list'
+    assert all(amt > 0 for amt in amount), 'The value in amount list is not greater than 0'
+
+def test_step(test_state):
+    for deltatime in (0.003,0.0049,0.005):
+        test_state.step(deltatime)
+        print(deltatime)
+        assert all(cell.amount >= 0 for cell in test_state), 'when deltatime is {deltatime} The value in amount list is not greater than 0'
+
+def test_save_current_state(test_state):
+    test_state.save_current_state('test.txt')
+    with open('test.txt', 'r') as file:
+        data = file.read()
+    assert data, 'The file is empty'
+
