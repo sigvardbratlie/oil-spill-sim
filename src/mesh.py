@@ -110,16 +110,19 @@ class Meshgrid:
     def calc_total_amount(self):
         return sum([cell.amount for cell in self._aoi_cells])
     
-    def check_above_zero(self,deltatime):
+    def check_if_above_zero(self,deltatime):
         for cell in self:
             if cell.area:
                 if not cell.check_above_zero_cell(deltatime):
                     return False
         return True
     
-    def calculate_max_dt(self,start,end,step):
-        dt_val = np.linspace(start,end,step)
+    def calculate_max_dt(self,from_=0,to_=0.006,step=1000):
+        '''
+        calculate the critical value for deltatime. Define a desired range and step
+        '''
+        dt_val = np.linspace(from_,to_,step)
         for dt in dt_val:
-            if not self.check_above_zero(dt):
+            if not self.check_if_above_zero(dt):
                 return dt
-        return end
+        return to_
