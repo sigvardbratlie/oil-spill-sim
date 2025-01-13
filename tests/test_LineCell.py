@@ -3,12 +3,12 @@ sys.path.append("..")
 import pytest
 from src.mesh import Meshgrid
 from src.meshObjects import TriangleCell, LineCell,Point
-import toml
+import tomllib
 import numpy as np
 
 @pytest.fixture(scope='module')
 def test_state():
-    config = toml.load('./config/input.toml')
+    config = tomllib.load('./config/input.toml')
     mesh = Meshgrid(config)
     return mesh
 
