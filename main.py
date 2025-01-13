@@ -22,6 +22,7 @@ class Main:
         # or a specific file path is provided
         # the program should default to read 'input.toml'
         group.add_argument('-c', '--config_file', nargs=1, default=['config/input.toml'])
+        parser.add_argument('-s', '--save', action='store_true', default=False)
         
         self._args = parser.parse_args()
 
@@ -36,10 +37,12 @@ class Main:
         
         else:
             for cfg in config.File(self._args.config_file[0]):
-                Solver(cfg)
+                Solver(cfg).run(self._args.save)
+        
         print('program successfully executed')
 
 
 if __name__ == '__main__':
     main = Main()
     main.run()
+    # print(main._args)

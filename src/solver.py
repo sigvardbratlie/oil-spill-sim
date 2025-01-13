@@ -12,6 +12,7 @@ class Solver:
 
         try:
             # general plot setup
+            self._save_state = cfg['save']
             self._start_time = cfg['IO']['start_time']
             self._steps = cfg['IO']['n_steps']
             self._endtime = cfg['IO']['end_time']
@@ -20,6 +21,7 @@ class Solver:
             )
             
             self._cmap = cfg['IO']['cmap']
+            self._fn = cfg['name']
 
             # animation setup
             if self._start_time:
@@ -29,7 +31,7 @@ class Solver:
             self._fps = cfg['animate']['writeFrequecy']
             # self._length = cfg['animate']['length']
 
-            self._outpath = cfg['name'] + '.gif'
+            self._outpath = cfg['name']
 
         except KeyError:
             raise ImportError(
@@ -37,7 +39,7 @@ class Solver:
             )
 
         # run solver upon instatiation
-        self.run()
+        # self.run()
 
     def plot(self):
         while self._start_time < self._endtime:
@@ -54,13 +56,14 @@ class Solver:
         fig.colorbar(tpc)
 
         plt.title(f', t={self._endtime}, dt={self._dt}')
+        
         plt.show()
 
     def animate(self):
         writer = PillowWriter(self._fps)
         fig, ax = plt.subplots()
 
-        with writer.saving(fig, self._outpath, 100):
+        with writer.saving(fig, self._outpath + '.gif', 100):
             print('writing to', self._outpath, '...')
             for _ in linspace(self._start_time, self._endtime, self._steps):
                 x, y, cells, amounts = self._mesh.get_plot_data()
@@ -71,16 +74,20 @@ class Solver:
                 ax.set_title(
                     f'Spill in AOI {round(self._mesh._total_amount, 3)}'
                 )
+                
                 writer.grab_frame()
 
                 self._mesh.step(self._dt)
 
-    def run(self):
+    def run(self, save=False):
         self._fps and self.animate()
         self._fps or self.plot()
+        
+        self._save_state | save and self.save()
+        
 
     def save(self):
-        pass
+        self._mesh.save_current_state(self._fn + '.txt')
 
     def load_state(self):
         raise ModuleNotFoundError(

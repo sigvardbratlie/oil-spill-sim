@@ -4,6 +4,7 @@ Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
 from .meshObjects import Point, CellFactory
+from pathlib import Path
 import numpy as np
 
 
@@ -23,7 +24,7 @@ class Meshgrid:
         self._cells = {}
         self._init_loc = cfg['geometry']['start_point']
 
-        # fishinggrounds
+        # area of interest i.e. fishing grounds
         self._aoi = cfg['geometry']['area_of_interest']
         self._aoi_cells = []
         self._total_amount = 0
@@ -93,7 +94,9 @@ class Meshgrid:
             cell.area and cell.update_amount(deltatime) # only update TriCells
 
     def save_current_state(self, filename):
-        with open(filename, 'w') as file:
+        path = Path.cwd() / 'saved_states' / filename
+
+        with open(path, 'w') as file:
             #file.write(self.curent_timestep, self.delta_t)
             file.write('HEADER\n')
             for cell in self._cells.values():
@@ -110,6 +113,10 @@ class Meshgrid:
     def calc_total_amount(self):
         return sum([cell.amount for cell in self._aoi_cells])
     
+    """
+    ARE THESE FUNCTIONS TEMPORARY OR PERMANENT?
+    """
+
     def check_if_above_zero(self,deltatime):
         for cell in self:
             if cell.area:

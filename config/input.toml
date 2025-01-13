@@ -2,13 +2,14 @@
 name = 'input_default'
 mesh = 'resources/bay.msh'
 load_file = '' # must be provided if animate.start_time > 0.0
+save = true
 
 [geometry]  # REQUIRED
 start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
 area_of_interest = [[80.0, 0.45], [80.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
 
 [animate]
-writeFrequecy = 15 # if no value provided, no video is produced. Only a single plot
+writeFrequecy = 0 # if no value provided, no video is produced. Only a single plot
 # length = 8.0 # lengt of video in seconds
 
 [IO]
