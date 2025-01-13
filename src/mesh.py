@@ -108,7 +108,7 @@ class Meshgrid:
                 self._cells[int(i)].set_amount(float(amount))
 
     def calc_total_amount(self):
-        return sum([cell.amount for cell in self._fish_cells])
+        return sum([cell.amount for cell in self._aoi_cells])
     
     def check_above_zero(self,deltatime):
         for cell in self:
