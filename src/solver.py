@@ -42,38 +42,54 @@ class Solver:
         # self.run()
 
     def plot(self):
+        x2, y2 = [self._start_time], [self._mesh.total_amount]
         while self._start_time < self._endtime:
+
             self._start_time += self._dt
             self._mesh.step(self._dt)
+            x2.append(self._start_time)
+            y2.append(self._mesh.total_amount)
 
         print('not implemented display of oil amount in the plot')
 
         x, y, cells, amounts = self._mesh.get_plot_data()
         fig, ax = plt.subplots(1, 2, figsize=(12, 4))
+        
         tri_collection = tri.Triangulation(x, y, cells)
         tpc = ax[0].tripcolor(
-            tri_collection, facecolors=amounts, cmap=self._cmap)
-        fig.colorbar(tpc)
+            tri_collection, facecolors=amounts,
+            cmap=self._cmap, vmin=0, vmax=1)
+        ax[0].set_title(f't={self._endtime}, dt={self._dt}')
 
-        plt.title(f', t={self._endtime}, dt={self._dt}')
+        ax[0].annotate('Amount within AoI:', (0.1, 0.95))
+        ax[0].annotate(f'{self._mesh.total_amount:.3f}',
+                       (0.1, 0.9))
         
+        ax[1].plot(x2, y2)
+        ax[1].set_title('Amount in AoI, over time')
+
+        fig.colorbar(tpc)
         plt.show()
 
     def animate(self):
         writer = PillowWriter(self._fps)
-        fig, ax = plt.subplots()
+        fig, ax = plt.subplots(1, 2, figsize=(12,4))
 
         with writer.saving(fig, self._outpath + '.gif', 100):
             print('writing to', self._outpath, '...')
-            for _ in linspace(self._start_time, self._endtime, self._steps):
-                x, y, cells, amounts = self._mesh.get_plot_data()
 
+            t = linspace(self._start_time, self._endtime, self._steps)
+            oil = [0 for _ in t]
+
+            for i, _ in enumerate(t):
+                x, y, cells, amounts = self._mesh.get_plot_data()
                 tri_collection = tri.Triangulation(x, y, cells)
-                ax.tripcolor(tri_collection, facecolors=amounts, cmap='plasma')
-                self._mesh.calc_total_amount()
-                ax.set_title(
-                    f'Spill in AOI {round(self._mesh._total_amount, 3)}'
-                )
+                ax[0].tripcolor(tri_collection, facecolors=amounts,
+                                cmap=self._cmap, vmin=0, vmax=1)
+
+                oil[i] = self._mesh.total_amount
+                ax[1].clear()
+                ax[1].plot(t, oil)
                 
                 writer.grab_frame()
 

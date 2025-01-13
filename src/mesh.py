@@ -32,8 +32,13 @@ class Meshgrid:
         # init methods
         self._create_cells()  # Populate the container with cells
         self._find_neighbours()  # Popluate the cells with neighbours
+        self.calc_total_amount()  # update the total amount
 
         self._index = 0  # for iteration purposes
+    
+    @property
+    def total_amount(self):
+        return self._total_amount
     
     def __call__(self, index: int):
         return self._cells[index]
@@ -89,9 +94,6 @@ class Meshgrid:
         
         return x, y, cells, amount   
 
-    def step(self, deltatime:float):
-        for cell in self:
-            cell.area and cell.update_amount(deltatime) # only update TriCells
 
     def save_current_state(self, filename):
         path = Path.cwd() / 'saved_states' / filename
@@ -111,8 +113,13 @@ class Meshgrid:
                 self._cells[int(i)].set_amount(float(amount))
 
     def calc_total_amount(self):
-        return sum([cell.amount for cell in self._aoi_cells])
+        self._total_amount = sum([cell.amount for cell in self._aoi_cells])
     
+    def step(self, deltatime:float):
+        for cell in self:
+            cell.area and cell.update_amount(deltatime) # only update TriCells
+        self.calc_total_amount()
+
     """
     ARE THESE FUNCTIONS TEMPORARY OR PERMANENT?
     """

@@ -22,6 +22,7 @@ class Main:
         # or a specific file path is provided
         # the program should default to read 'input.toml'
         group.add_argument('-c', '--config_file', nargs=1, default=['config/input.toml'])
+        
         parser.add_argument('-s', '--save', action='store_true', default=False)
         
         self._args = parser.parse_args()
