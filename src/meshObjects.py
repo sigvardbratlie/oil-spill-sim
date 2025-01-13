@@ -186,7 +186,8 @@ class TriangleCell(Cell):
             v1 = self.velocity
             v2 = neighbor.velocity
             flux = H.flux_function(
-                self.amount, neighbor.amount, v1, v2, H.scaled_normal)
+                self.amount, neighbor.amount, v1, v2, scaled_normal
+            )
 
             up = up - deltatime/self.area * flux
 

@@ -1,9 +1,10 @@
 from .mesh import Meshgrid
 
 import matplotlib.pyplot as plt
-from matplotlib.animation import PillowWriter
 import matplotlib.tri as tri
+from matplotlib.animation import PillowWriter
 
+from .helperfunctions import deltatime, linspace
 
 class Solver:
     def __init__(self, cfg):
@@ -11,18 +12,22 @@ class Solver:
 
         try:
             # general plot setup
-            self._dt = cfg['IO']['deltatime']
+            self._start_time = cfg['IO']['start_time']
+            self._steps = cfg['IO']['n_steps']
             self._endtime = cfg['IO']['end_time']
+            self._dt = deltatime(
+                self._start_time, self._endtime, self._steps
+            )
+            
             self._cmap = cfg['IO']['cmap']
 
             # animation setup
-            self._start_time = cfg['animate']['start_time']
             if self._start_time:
                 self.load_file = cfg['load_file']
                 self.load_state()
 
             self._fps = cfg['animate']['writeFrequecy']
-            self._length = cfg['animate']['length']
+            # self._length = cfg['animate']['length']
 
             self._outpath = cfg['name'] + '.gif'
 
@@ -56,16 +61,15 @@ class Solver:
         fig, ax = plt.subplots()
 
         with writer.saving(fig, self._outpath, 100):
-            for i in range(int(self._fps * self._length)):
+            print(self._outpath)
+            for i in linspace(self._start_time, self._endtime, self._steps):
                 x, y, cells, amounts = self._mesh.get_plot_data()
 
                 tri_collection = tri.Triangulation(x, y, cells)
                 ax.tripcolor(tri_collection, facecolors=amounts, cmap='plasma')
                 ax.set_title(
-                    f'time:{round(i//self._fps):<10}\
-                        dt={self._dt}\
-                          t={round(i*self._dt, 1):<10}'
-                          )
+                    f'Spill in AOI {self._mesh._total_amount}'
+                )
                 writer.grab_frame()
 
                 self._mesh.step(self._dt)

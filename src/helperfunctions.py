@@ -76,4 +76,8 @@ def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float
         return amount_1 * dot
     return amount_2 * dot
 
-    
+def deltatime(start, stop, steps):
+    return round((stop-start)/steps, 5)
+
+def linspace(start, stop, steps):
+    return np.linspace(start, stop, num=steps)

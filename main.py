@@ -37,6 +37,7 @@ class Main:
         else:
             for cfg in config.File(self._args.config_file[0]):
                 Solver(cfg)
+        print('program successfully executed')
 
 
 if __name__ == '__main__':
