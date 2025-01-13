@@ -209,15 +209,16 @@ class LineCell(Cell):
         return f'{self._index} LinCell {self.amount}'
 
     def store_neighbour(self, cell):
-        i = 0  # set counter
-        for point in cell._points:  # iterate throug points in possible ngh
-            if point in self._points:
-                i += 1
-        if i == 0:  # not a neighbour
-            return
-        elif i == 1 and type(cell) != LineCell:  # not a neighbour
-            return
-        self._neighbours.append(cell)
+        # i = 0  # set counter
+        # for point in cell._points:  # iterate throug points in possible ngh
+        #     if point in self._points:
+        #         i += 1
+        # if i == 0:  # not a neighbour
+        #     return
+        # elif i == 1 and type(cell) != LineCell:  # not a neighbour
+        #     return
+        # self._neighbours.append(cell)
+        pass
 
     def calculate_centerpoint(self):
         x, y = 0, 0

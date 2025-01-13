@@ -61,14 +61,15 @@ class Solver:
         fig, ax = plt.subplots()
 
         with writer.saving(fig, self._outpath, 100):
-            print(self._outpath)
-            for i in linspace(self._start_time, self._endtime, self._steps):
+            print('writing to', self._outpath, '...')
+            for _ in linspace(self._start_time, self._endtime, self._steps):
                 x, y, cells, amounts = self._mesh.get_plot_data()
 
                 tri_collection = tri.Triangulation(x, y, cells)
                 ax.tripcolor(tri_collection, facecolors=amounts, cmap='plasma')
+                self._mesh.calc_total_amount()
                 ax.set_title(
-                    f'Spill in AOI {self._mesh._total_amount}'
+                    f'Spill in AOI {round(self._mesh._total_amount, 3)}'
                 )
                 writer.grab_frame()
 

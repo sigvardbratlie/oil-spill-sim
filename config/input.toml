@@ -14,6 +14,6 @@ writeFrequecy = 15 # if no value provided, no video is produced. Only a single p
 [IO]
 start_time = 0.0 # if value is provided, load_file must be provided
 end_time = 0.5
-n_steps = 200
+n_steps = 100
 cmap = 'viridis' # recommended: plasma for gif and viridis for png
 # deltatime = 0.01

@@ -23,8 +23,8 @@ class Meshgrid:
         self._init_loc = cfg['geometry']['start_point']
 
         # fishinggrounds
-        self._fish_area = cfg['geometry']['area_of_interest']
-        self._fish_cells = []
+        self._aoi = cfg['geometry']['area_of_interest']
+        self._aoi_cells = []
         self._total_amount = 0
         
         # init methods
@@ -58,9 +58,9 @@ class Meshgrid:
                     
                     # append cells within the fishing grounds
                     x1, y1 = cell.centerpoint
-                    (_,x2), (_,y2) = self._fish_area
+                    (_,x2), (_,y2) = self._aoi
                     if (x1 <= x2) and (y1 <= y2):
-                        self._fish_cells.append(cell)
+                        self._aoi_cells.append(cell)
         
                     self._cells[cell_index] = cell # map cell to Mesh
 
@@ -107,4 +107,4 @@ class Meshgrid:
                 self._cells[int(i)].set_amount(float(amount))
 
     def calc_total_amount(self):
-        return sum([cell.amount for cell in self._fish_cells])
+        self._total_amount = sum([cell.amount for cell in self._aoi_cells])
