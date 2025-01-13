@@ -4,9 +4,6 @@ Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
 from .meshObjects import Point, CellFactory,TriangleCell
-from config.settings import fishing_zone
-from typing import Optional
-
   
 # Container class to represent Mesh grid
 class Meshgrid:
