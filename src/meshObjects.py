@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
-from src.helperfunctions import *
+import src.helperfunctions as H
 # from config.settings import flowfunction
+
 
 # points class
 class Point:
@@ -11,12 +12,12 @@ class Point:
         x: float
         y: float
     '''
-    def __init__(self, index:int, x:float, y:float):
+    def __init__(self, index: int, x: float, y: float):
         self._index = index
         self._x = x
         self._y = y
-        self.coordinate = x,y
-    
+        self.coordinate = x, y
+
     @property
     def x(self):
         return self._x
@@ -24,17 +25,17 @@ class Point:
     @property
     def y(self):
         return self._y
-    
+
     @property
     def index(self):
         return self._index
-    
+
     def __str__(self):
         return f'P{self._index}'
-    
+
     def __repr__(self):
         return self.__str__()
-    
+
 
 # base class
 class Cell(ABC):
@@ -47,35 +48,35 @@ class Cell(ABC):
         self._index = index
         self._points = points
         self._neighbours = []
-        
+
         self._area = None
         self._centerpoint = None
-        
-        self._amount = 0 # this is the container to be updated through time. i.e. oil
+
+        self._amount = 0  # this is the container to be updated through time.
         self._velocity = 0, 0
-        
+
         self.type = self.__class__.__name__
-    
+
     @property
     def neighbours(self):
         return self._neighbours
-    
+
     @property
     def neighbors(self):
         return self._neighbours
-    
+
     @property
     def points(self):
         return self._points
-    
+
     @property
     def index(self):
         return self._index
-    
+
     @property
     def centerpoint(self):
         return self._centerpoint
-    
+
     @property
     def amount(self):
         return self._amount
@@ -83,33 +84,32 @@ class Cell(ABC):
     @property
     def area(self):
         return self._area
-    
+
     @property
     def velocity(self):
         return self._velocity
-    
+
     @abstractmethod
     def store_neighbour(self, cell):
         pass
-    
+
     @abstractmethod
     def calculate_centerpoint(self):
         pass
-
 
     @abstractmethod
     def update_amount(self):
         pass
 
-    def set_amount(self, value:float|int) -> None:
+    def set_amount(self, value: float | int) -> None:
         self._amount = value
 
     def __str__(self):
         return f'{self._index}Cell'
-    
+
     def __repr__(self):
         return self.__str__()
-    
+
     def __iter__(self):
         return iter(self._points)
 
@@ -126,31 +126,32 @@ class TriangleCell(Cell):
         super().__init__(index, points)
 
         # init methods
-        self.calculate_centerpoint() # calculate and update the center point coordinates
+        self.calculate_centerpoint()
         self.calculate_velocity()
-        #self.calculate_initial_amount()
+        # self.calculate_initial_amount()
         self.calculate_area()
-    
+
     @property
     def area(self):
         return self._area
-    
+
     def __str__(self):
         return f'{self._index} TriCell {self.amount}'
-    
+
     def store_neighbour(self, ncell):
         shared_points = []
-        for point in ncell._points: # iterate thoug points of neighbour candidate
+        for point in ncell._points:  # iterate thoug points of ngh candidate
             if point in self._points:
                 shared_points.append(point.coordinate)
 
-        if len(shared_points) > 1: # a neighbour is found
+        if len(shared_points) > 1:  # a neighbour is found
             # calc scaled normal vector
 
-            scaled_normal = calc_scaled_normal_vector(shared_points, self.centerpoint)
+            scaled_normal = H.calc_scaled_normal_vector(
+                shared_points, self.centerpoint)
             self._neighbours.append((ncell, scaled_normal))
-    
-    def calculate_centerpoint(self)-> tuple[float,float]:
+
+    def calculate_centerpoint(self) -> tuple[float, float]:
         x, y = 0, 0
         for point in self.points:
             x += point.x
@@ -158,25 +159,25 @@ class TriangleCell(Cell):
         self._centerpoint = x/3, y/3
         return self._centerpoint
 
-    def get_coordinates(self) -> list[tuple[float,float]]:
+    def get_coordinates(self) -> list[tuple[float, float]]:
         coordinates = []
         for point in self.points:
             coordinates.append((point.x, point.y))
         return coordinates
-    
+
     def calculate_area(self) -> float:
         coordinates = self.get_coordinates()
-        self._area = calc_triangle_area(coordinates)
+        self._area = H.calc_triangle_area(coordinates)
         return self._area
-    
-    def calculate_velocity(self) -> tuple[float,float]:
+
+    def calculate_velocity(self) -> tuple[float, float]:
         x, y = self._centerpoint
-        self._velocity = flowfunction(x, y)
+        self._velocity = H.flowfunction(x, y)
         return self._velocity
 
-    def calculate_initial_amount(self, init_loc:tuple|list) -> float:
+    def calculate_initial_amount(self, init_loc: tuple | list) -> float:
         x, y = self._centerpoint
-        amount = init_amount(x, y, init_loc)
+        amount = H.init_amount(x, y, init_loc)
         self._amount = amount
 
     def update_amount(self, deltatime) -> None:
@@ -184,10 +185,11 @@ class TriangleCell(Cell):
         for neighbor, scaled_normal in self.neighbors:
             v1 = self.velocity
             v2 = neighbor.velocity
-            flux = flux_function(self.amount, neighbor.amount, v1, v2, scaled_normal)
+            flux = H.flux_function(
+                self.amount, neighbor.amount, v1, v2, H.scaled_normal)
 
             up = up - deltatime/self.area * flux
-        
+
         self._amount += up
 
 
@@ -198,7 +200,7 @@ class LineCell(Cell):
         index: int
         points: list[Point], len = 2.
     '''
-    def __init__(self, index:int, points:list):
+    def __init__(self, index: int, points: list):
         super().__init__(index, points)
 
         self.calculate_centerpoint()
@@ -207,16 +209,15 @@ class LineCell(Cell):
         return f'{self._index} LinCell {self.amount}'
 
     def store_neighbour(self, cell):
-        i = 0 # set counter
-        for point in cell._points: # iterate throug points in possible neighbour
+        i = 0  # set counter
+        for point in cell._points:  # iterate throug points in possible ngh
             if point in self._points:
                 i += 1
-        if i == 0: # not a neighbour
+        if i == 0:  # not a neighbour
             return
-        elif i == 1 and type(cell) != LineCell: # not a neighbour
+        elif i == 1 and type(cell) != LineCell:  # not a neighbour
             return
         self._neighbours.append(cell)
-
 
     def calculate_centerpoint(self):
         x, y = 0, 0
@@ -225,8 +226,8 @@ class LineCell(Cell):
             y += point.y
         self._centerpoint = x/2, y/2
         return self._centerpoint
-    
-    def calculate_initial_amount(self, init_loc:tuple|list) -> float:
+
+    def calculate_initial_amount(self, init_loc: tuple | list) -> float:
         pass
 
     def update_amount(self):
@@ -249,13 +250,13 @@ class CellFactory:
             'triangle': TriangleCell,
             'line': LineCell
         }
-    
-    def register(self, kind:str, cell_type:Cell) -> None:
+
+    def register(self, kind: str, cell_type: Cell) -> None:
         '''method to later extend functionality to other CellTypes'''
         self._kind[kind] = cell_type
 
-    def create(self, kind:str, index, points) -> TriangleCell|LineCell:
+    def create(self, kind: str, index, points) -> TriangleCell | LineCell:
         return self._kind[kind](index, points)
-    
-    def __call__(self, *args, **kwds) -> TriangleCell|LineCell:
+
+    def __call__(self, *args, **kwds) -> TriangleCell | LineCell:
         return self.create(*args, **kwds)
