@@ -178,7 +178,6 @@ class TriangleCell(Cell):
         x, y = self._centerpoint
         amount = H.init_amount(x, y, init_loc)
         self._amount = amount
-        return self._amount
 
     def update_amount(self, deltatime) -> None:
         up = 0
