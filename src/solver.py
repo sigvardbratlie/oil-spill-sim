@@ -38,14 +38,15 @@ class Solver:
             self._start_time += self._dt
             self._mesh.step(self._dt)
 
-        print('I am here!')
+        print('I am here! And I have not implemented display of oil amount in the plot')
         
         x, y, cells, amounts = self._mesh.get_plot_data()
-        fig, ax = plt.subplots()
+        fig, ax = plt.subplots(1, 2, figsize=(12, 4))
         tri_collection = tri.Triangulation(x, y, cells)
-        tpc = ax.tripcolor(tri_collection, facecolors=amounts, cmap=self._cmap)
+        tpc = ax[0].tripcolor(tri_collection, facecolors=amounts, cmap=self._cmap)
         fig.colorbar(tpc)
-        plt.title(f'Oilspill, t={self._endtime}, dt={self._dt}')
+        
+        plt.title(f', t={self._endtime}, dt={self._dt}')
         plt.show()
 
     def animate(self):
