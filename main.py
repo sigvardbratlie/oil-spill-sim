@@ -1,3 +1,4 @@
+#!.venv/bin/python
 import argparse
 import config
 from src.solver import Solver
