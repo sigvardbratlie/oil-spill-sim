@@ -1,11 +1,18 @@
 import logging
+from pathlib import Path
 
 class Logger:
     def __init__(self, filepath):
+        
+        self._path = self._create_log_folder() / filepath
+
         self._logger = logging.getLogger('solution_logger')
         self._logger.setLevel(logging.DEBUG)
 
-        file_handler = logging.FileHandler(filepath, mode='w')
+        self._create_handlers()
+
+    def _create_handlers(self):
+        file_handler = logging.FileHandler(self._path, mode='w')
         console_handler = logging.StreamHandler()
 
         file_handler.setLevel(logging.DEBUG)  # Log all levels to the file
@@ -21,6 +28,12 @@ class Logger:
         # Add handlers to the logger
         self._logger.addHandler(file_handler)
         self._logger.addHandler(console_handler)
+
+    def _create_log_folder(self):
+        path = Path.cwd() / 'logfiles'
+        if not path.exists():
+            path.mkdir()
+        return path
 
     def debug(self, msg: str):
         self._logger.debug(msg)
