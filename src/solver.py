@@ -9,11 +9,12 @@ from matplotlib.animation import PillowWriter
 
 
 class Solver:
-    def __init__(self, cfg:dict):
+    def __init__(self, cfg:dict, logger):
         # init methods
         self._set_configuration(cfg)
         
         # attributes
+        self._logger = logger
         self._mesh = Meshgrid(cfg)
         
         # run solver upon instatiation
@@ -43,7 +44,6 @@ class Solver:
         self._load_file = cfg.get('load_file', False)
 
         if self._start_time and not self._load_file:
-            print(bool(self._start_time), bool(self._load_file))
             raise ImportError(
                 f'Inconsitancy in TOML config {self._fn}. \n'\
                     'If start time is provided a file to load \n'\
@@ -105,13 +105,14 @@ class Solver:
             for i, _ in enumerate(t):
                 x, y, cells, amounts = self._mesh.get_plot_data()
                 tri_collection = tri.Triangulation(x, y, cells)
-                tpc = ax[0].tripcolor(tri_collection, facecolors=amounts,
+                ax[0].tripcolor(tri_collection, facecolors=amounts,
                                 cmap=self._cmap, vmin=0, vmax=1)
-                ax[0].colorbar(tpc)
+                # ax[0].colorbar()
 
                 oil[i] = self._mesh.total_amount
                 ax[1].clear()
                 ax[1].plot(t, oil)
+                ax[1].set_ylim(top=34)
                 
                 writer.grab_frame()
 
