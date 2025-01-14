@@ -191,7 +191,9 @@ class TriangleCell(Cell):
 
         self._amount += up
 
+        # handle floating point inaccuracies
         if self._amount < 0:
+            print(f'Cell {self} is calculated to less than 0')
             self._amount = 0
 
     # def check_above_zero_cell(self, deltatime) -> bool:
