@@ -1,7 +1,6 @@
 import sys
 sys.path.append("..")
 import pytest
-from pathlib import Path
 from src.meshObjects import CellFactory, TriangleCell, LineCell,Point
 import numpy as np
 
@@ -48,12 +47,11 @@ def test_state_Trianglepoints(test_state_triangle_xy):
         points.append(Point(i,X,Y))
     return points
 
-@pytest.mark.parametrize("kind, index, points, expected_instance",
-                         [("triangle", 452, test_state_Trianglepoints(), TriangleCell),
-                          ("line", 1, test_state_linepoints(), LineCell)])
+@pytest.mark.parametrize("kind, index, points_fixture, expected_instance",
+                         [("triangle", 452, 'test_state_Trianglepoints', TriangleCell),
+                          ("line", 1, 'test_state_linepoints', LineCell)])
 
-def test_cellfactory_instance(cell_factory, kind, index, points ,expected_instance):
-
+def test_cellfactory_instance(cell_factory, kind, index, points_fixture, expected_instance, request):
+    points = request.getfixturevalue(points_fixture)
     cell = cell_factory(kind, index, points)
-    print(cell.type)
     assert isinstance(cell, expected_instance)
