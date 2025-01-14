@@ -11,7 +11,7 @@ area_of_interest = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]
 writeFrequecy = 0 # if no value provided, no video is produced. Only a single plot
 
 [IO]
-start_time = 0.0 # if value is provided, load_file must be provided
-end_time = 0.5
+start_time = 0 # if value is provided, load_file must be provided
+# end_time = 0.0
 n_steps = 100
 cmap = 'viridis' # recommended: plasma for gif and viridis for png
