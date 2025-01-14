@@ -10,11 +10,11 @@ from matplotlib.animation import PillowWriter
 
 class Solver:
     def __init__(self, cfg:dict):
-        # attributes
-        self._mesh = Meshgrid(cfg)
-        
         # init methods
         self.set_configuration(cfg)
+        
+        # attributes
+        self._mesh = Meshgrid(cfg)
         
         # run solver upon instatiation
         # self.run()
@@ -24,7 +24,7 @@ class Solver:
         self._save_state = cfg.get('save', False)
         self._start_time = cfg.get('IO', {}).get('start_time', 0)
         self._steps = cfg.get('IO', {}).get('n_steps', 50)
-        self._endtime = cfg.get('IO', {}).get('end_time', 1.2)
+        self._endtime = cfg.get('IO', {}).get('end_time', 0)
         self._dt = deltatime(
             self._start_time, self._endtime, self._steps
         )
@@ -39,6 +39,16 @@ class Solver:
         
         self._load_file = cfg.get('load_file', False)
 
+        if not (self._start_time and self._load_file):
+            raise ImportError(
+                f'Inconsitancy in TOML config {self._fn}. \n'\
+                    'If start time is provided a file to load \n'\
+                        'must be provided.'
+            )
+        if self._start_time > self._endtime:
+            raise ImportError(
+                f'start_time must be larger than end_time'
+            )
 
     def plot(self):
         print('producing plot ...')
@@ -74,7 +84,7 @@ class Solver:
         fig, ax = plt.subplots(1, 2, figsize=(12,4))
 
         with writer.saving(fig, self._prefix + '.gif', 100):
-            print('writing to', self._prefix, '...')
+            print('writing animation to', self._prefix, '...')
 
             t = linspace(self._start_time, self._endtime, self._steps)
             oil = [0 for _ in t]
@@ -99,9 +109,14 @@ class Solver:
     def load_state(self):
         path = Path().cwd() / 'saved_states' / self._load_file
         if path.exists() and path.is_file():
-            pass
+            self._mesh.load_state(path)
+        else:
+            raise ImportError(
+                f'Filepath {path} seems to be non-existing'
+            )
     
     def run(self, save=False):
+        self._load_file and self.load_state()
 
         self._fps and self.animate()
         self._fps or self.plot()
