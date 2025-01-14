@@ -15,37 +15,52 @@ class Main:
         group = parser.add_mutually_exclusive_group(required=False)
 
         # this will find all toml files in project_folder tree
-        group.add_argument('-a', '--find_all', action='store_true')
+        group.add_argument('-a', '--find_all',
+                           action='store_true',
+                           help='Search recursively and run all .toml files'
+                           )
 
         # unless folder name is provided as well
-        group.add_argument('-f', '--folder', nargs=1)
+        group.add_argument('-f', '--folder', nargs=1,
+                           help='Run all .toml files in the given folder')
 
         # or a specific file path is provided
         # the program should default to read 'input.toml'
-        group.add_argument('-c', '--config_file', nargs=1, default=['config/input.toml'])
+        group.add_argument('-c', '--config_file', nargs=1,
+                           default=['config/input.toml'],
+                           help='Runs specified .toml configuration')
         
         # option to save state after run()
-        parser.add_argument('-s', '--save', action='store_true', default=False)
+        parser.add_argument('-s', '--save', action='store_true',
+                            default=False,
+                            help='Cache the end state of the mesh')
         
         self._args = parser.parse_args()
 
-    def run(self):
+    def get_configs(self):
         if self._args.find_all:
-            for cfg in config.All():
-                Solver(cfg).run(self._args.save)
-
+            self._configs = [cfg for cfg in config.All()]
+        
         elif self._args.folder:
-            for cfg in config.InFolder(self._args.folder[0]):
-                Solver(cfg).run(self._args.save)
-        
+            folder = self._args.folder[0]
+            self._configs = [cfg for cfg in config.Folder(folder)]
+
         else:
-            for cfg in config.File(self._args.config_file[0]):
-                Solver(cfg).run(self._args.save)
+            filename = self._args.config_file[0]
+            self._configs = [cfg for cfg in config.File(filename)]
+
+    def run(self):
+        self.get_configs()
+        for cfg in self._configs:
+            name = cfg.get('logName',
+                           cfg.get('name').replace('.toml', '.log'))
+            logger = Logger(name)
+
+            Solver(cfg, logger).run(self._args.save)
         
-        print('program successfully executed')
+        logger.warning('Program Successfully Executed')
 
 
 if __name__ == '__main__':
     main = Main()
     main.run()
-    # print(main._args)
