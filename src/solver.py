@@ -105,8 +105,9 @@ class Solver:
             for i, _ in enumerate(t):
                 x, y, cells, amounts = self._mesh.get_plot_data()
                 tri_collection = tri.Triangulation(x, y, cells)
-                ax[0].tripcolor(tri_collection, facecolors=amounts,
+                tpc = ax[0].tripcolor(tri_collection, facecolors=amounts,
                                 cmap=self._cmap, vmin=0, vmax=1)
+                ax[0].colorbar(tpc)
 
                 oil[i] = self._mesh.total_amount
                 ax[1].clear()
