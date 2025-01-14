@@ -2,6 +2,7 @@
 import argparse
 import config
 from src.solver import Solver
+from src.logger import logger
 
 
 class Main:
