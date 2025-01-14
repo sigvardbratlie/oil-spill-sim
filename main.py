@@ -23,6 +23,7 @@ class Main:
         # the program should default to read 'input.toml'
         group.add_argument('-c', '--config_file', nargs=1, default=['config/input.toml'])
         
+        # option to save state after run()
         parser.add_argument('-s', '--save', action='store_true', default=False)
         
         self._args = parser.parse_args()
