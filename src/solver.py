@@ -1,10 +1,12 @@
 from .mesh import Meshgrid
+from .helperfunctions import deltatime, linspace
+
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 from matplotlib.animation import PillowWriter
 
-from .helperfunctions import deltatime, linspace
 
 class Solver:
     def __init__(self, cfg:dict):
@@ -22,31 +24,20 @@ class Solver:
         self._save_state = cfg.get('save', False)
         self._start_time = cfg.get('IO', {}).get('start_time', 0)
         self._steps = cfg.get('IO', {}).get('n_steps', 50)
-        self._endtime = cfg.get('IO', {}).get('end_time', 0.5)
+        self._endtime = cfg.get('IO', {}).get('end_time', 1.2)
         self._dt = deltatime(
             self._start_time, self._endtime, self._steps
         )
+        if self._dt > 0.02:
+            print(f'DeltaT should be lower than 0.02, but is {self._dt}')
         
         self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
         self._fn = cfg.get('name')
+        self._prefix = cfg['name'].split('.')[0]
         
         self._fps = cfg.get('animate', {}).get('writeFrequecy', 0)
         
-        self.load_file = cfg.get('load_file')
-
-        try:
-   
-            if self._start_time:
-                self.load_file
-
-
-        except KeyError:
-            raise ImportError(
-                f'Inconsistent config file {self._fn}. if start time is provided \
-                    a path for a file to load must also be provided'
-            )
-
-        self._prefix = cfg['name'].split('.')[0]
+        self._load_file = cfg.get('load_file', False)
 
 
     def plot(self):
@@ -106,11 +97,12 @@ class Solver:
         self._mesh.save_current_state(self._prefix + '.txt')
 
     def load_state(self):
-        raise ModuleNotFoundError(
-            'Load method not implemented'
-        )
+        path = Path().cwd() / 'saved_states' / self._load_file
+        if path.exists() and path.is_file():
+            pass
     
     def run(self, save=False):
+
         self._fps and self.animate()
         self._fps or self.plot()
         
