@@ -96,9 +96,11 @@ class Meshgrid:
 
 
     def save_current_state(self, filename):
-        path = Path.cwd() / 'saved_states' / filename
-
-        with open(path, 'w') as file:
+        path = Path.cwd() / 'saved_states'
+        if not path.exists():
+            path.mkdir(parents=True)
+        file_path = path / filename
+        with open(file_path, 'w') as file:
             #file.write(self.curent_timestep, self.delta_t)
             file.write('HEADER\n')
             for cell in self._cells.values():
