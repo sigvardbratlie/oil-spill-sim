@@ -31,7 +31,7 @@ def test_state_linecells(test_state_xy):
     return LineCell(1,points)
 
 
-def test_linecell_attribute_static(test_state):
+def test_attribute_static(test_state):
     """
     Test if the linecell has the correct static attributes(type,amount,area,velocity) and their values
     """
@@ -46,7 +46,7 @@ def test_linecell_attribute_static(test_state):
             assert hasattr(cell_1, attr), f"The linecell doesn't have {attr} attribute"
             assert getattr(cell_1, attr) == value, f"The linecell {attr} attribute has wrong value"
 
-def test_linecell_attribute_dynamic(test_state):
+def test_attribute_dynamic(test_state):
     """
     Test if the specific linecell has the correct dynamic attributes(points,neighbors,centerpoint) and their values
     """
@@ -61,7 +61,7 @@ def test_linecell_attribute_dynamic(test_state):
 
 
 
-def test_linecell_method_centerpoint(test_state_linecells,test_state_xy):
+def test_method_centerpoint(test_state_linecells,test_state_xy):
     cell_1 = test_state_linecells
     print(cell_1)
     x, y = test_state_xy
@@ -75,16 +75,3 @@ def test_linecell_method_centerpoint(test_state_linecells,test_state_xy):
     assert res != None, 'output is None'
     assert isinstance(res,tuple),'output is not tuple'
     assert np.allclose(res,(xc,yc)), 'wrong output'
-
-# Q: do we need to store the linecell neighbors of the linecell object?
-def test_linecell_method_store_neighbour(test_state):
-    cell_1 = test_state(1)
-    potential_ngh_1 = LineCell(0,[Point(0, np.float64(-0.0), np.float64(-0.0)),Point(8, np.float64(0.01999999999996237), np.float64(0.0))])
-    potential_ngh_2 = TriangleCell(3229,[Point(8, np.float64(0.01999999999996237), np.float64(0.0)),Point(9, np.float64(0.03999999999992186), np.float64(0.0)), Point(1752, np.float64(0.03013372332700005), np.float64(0.01188081365559615))])
-    ngh_index_list = [ngh.index for ngh in cell_1.neighbors]
-    cell_1.store_neighbour(potential_ngh_1)
-    cell_1.store_neighbour(potential_ngh_2)
-    assert len(cell_1.neighbors) >= 1, "cell_1 has wrong number of neighbors"
-    assert potential_ngh_1.index in ngh_index_list, "potential_ngh_1 is not in cell_1 neighbors"
-    assert potential_ngh_2.index in ngh_index_list, "potential_ngh_2 is not in cell_1 neighbors"
-

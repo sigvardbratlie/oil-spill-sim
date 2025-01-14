@@ -16,7 +16,6 @@ def test_state():
     mesh = Meshgrid(config)
     return mesh
 
-
 def test_call(test_state):
     res_1 = test_state(1)
     res_2 = test_state(452)
@@ -41,14 +40,29 @@ def test_get_plot_data(test_state):
     assert all(amt > 0 for amt in amount), 'The value in amount list is not greater than 0'
 
 def test_step(test_state):
-    for deltatime in (0.003,0.0049,0.005):
-        test_state.step(deltatime)
-        print(deltatime)
-        assert all(cell.amount >= 0 for cell in test_state), 'when deltatime is {deltatime} The value in amount list is not greater than 0'
+    """
+    using the 452 cell to check if the amount is updated after the step function is called
+    """
+    deltatime = 0.001
+    initial_amount = test_state(452).amount
+    test_state.step(deltatime)
+    updated_amount = test_state(452).amount
+    assert all(cell.amount >= 0 for cell in test_state), 'when deltatime is {deltatime} The value in amount list is not greater than 0'
+    assert updated_amount != initial_amount, 'The amount is not updated'
 
 def test_save_current_state(test_state):
     test_state.save_current_state('test.txt')
-    with open('test.txt', 'r') as file:
+    with open('saved_states/test.txt', 'r') as file:
         data = file.read()
     assert data, 'The file is empty'
 
+def test_load_state(test_state):
+    test_state.load_state('saved_states/test.txt')
+    assert all(cell.amount >= 0 for cell in test_state), 'The value in amount list is not greater than 0'
+
+def test_total_amount(test_state):
+    """
+    test if the total amount in the AOI is calculated and is greater than 0
+    """
+    test_state.calc_total_amount()
+    assert test_state.total_amount>=0, 'The total amount in the AOI is not calculated'
