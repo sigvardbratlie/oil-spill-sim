@@ -1,6 +1,6 @@
 # default configuration
 mesh = 'resources/bay.msh'
-load_file = '' # must be provided if animate.start_time > 0.0
+load_file = 'input.txt' # must be provided if animate.start_time > 0.0
 save = false
 
 [geometry]  # REQUIRED
@@ -8,12 +8,12 @@ start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
 area_of_interest = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
 
 [animate]
-writeFrequecy = 0 # if no value provided, no video is produced. Only a single plot
+writeFrequecy = 15 # if no value provided, no video is produced. Only a single plot
 # length = 8.0 # lengt of video in seconds
 
 [IO]
-start_time = 0.0 # if value is provided, load_file must be provided
-end_time = 1.2
-n_steps = 1200
+start_time = 0.5 # if value is provided, load_file must be provided
+end_time = 0.7
+n_steps = 20
 cmap = 'viridis' # recommended: plasma for gif and viridis for png
 # deltatime = 0.01
