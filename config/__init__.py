@@ -7,14 +7,6 @@ except ModuleNotFoundError:
 
 from pathlib import Path
 
-presets = []
-
-
-for path in Path(__file__).parent.glob('*.toml'):
-    with path.open(mode='rb') as fp:
-        value = tomllib.load(fp)
-        presets.append(value)
-
 
 class Cfg:
     def __init__(self):
@@ -26,6 +18,7 @@ class Cfg:
             with path.open(mode='rb') as fp:
                 value = tomllib.load(fp)
                 self._configs.append(value)
+                self._configs[-1]['name'] = path.name
 
     def __iter__(self):
         return iter(self._configs)

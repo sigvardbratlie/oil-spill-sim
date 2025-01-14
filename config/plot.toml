@@ -1,5 +1,4 @@
 # default configuration
-name = 'plot'
 mesh = 'resources/bay.msh'
 load_file = '' # must be provided if animate.start_time > 0.0
 save = false
@@ -14,7 +13,7 @@ writeFrequecy = 0 # if no value provided, no video is produced. Only a single pl
 
 [IO]
 start_time = 0.0 # if value is provided, load_file must be provided
-end_time = 1.5
-n_steps = 1500
+end_time = 1.2
+n_steps = 1200
 cmap = 'viridis' # recommended: plasma for gif and viridis for png
 # deltatime = 0.01

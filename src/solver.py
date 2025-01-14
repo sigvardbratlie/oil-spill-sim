@@ -7,41 +7,50 @@ from matplotlib.animation import PillowWriter
 from .helperfunctions import deltatime, linspace
 
 class Solver:
-    def __init__(self, cfg):
+    def __init__(self, cfg:dict):
+        # attributes
         self._mesh = Meshgrid(cfg)
+        
+        # init methods
+        self.set_configuration(cfg)
+        
+        # run solver upon instatiation
+        # self.run()
+    
+    def set_configuration(self, cfg:dict):
+        # general setup
+        self._save_state = cfg.get('save', False)
+        self._start_time = cfg.get('IO', {}).get('start_time', 0)
+        self._steps = cfg.get('IO', {}).get('n_steps', 50)
+        self._endtime = cfg.get('IO', {}).get('end_time', 0.5)
+        self._dt = deltatime(
+            self._start_time, self._endtime, self._steps
+        )
+        
+        self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
+        self._fn = cfg.get('name')
+        
+        self._fps = cfg.get('animate', {}).get('writeFrequecy', 0)
+        
+        self.load_file = cfg.get('load_file')
 
         try:
-            # general plot setup
-            self._save_state = cfg['save']
-            self._start_time = cfg['IO']['start_time']
-            self._steps = cfg['IO']['n_steps']
-            self._endtime = cfg['IO']['end_time']
-            self._dt = deltatime(
-                self._start_time, self._endtime, self._steps
-            )
-            
-            self._cmap = cfg['IO']['cmap']
-            self._fn = cfg['name']
-
-            # animation setup
+   
             if self._start_time:
-                self.load_file = cfg['load_file']
-                self.load_state()
+                self.load_file
 
-            self._fps = cfg['animate']['writeFrequecy']
-            # self._length = cfg['animate']['length']
-
-            self._outpath = cfg['name']
 
         except KeyError:
             raise ImportError(
-                'Inconsistent config file ... '
+                f'Inconsistent config file {self._fn}. if start time is provided \
+                    a path for a file to load must also be provided'
             )
 
-        # run solver upon instatiation
-        # self.run()
+        self._prefix = cfg['name'].split('.')[0]
+
 
     def plot(self):
+        print('producing plot ...')
         x2, y2 = [self._start_time], [self._mesh.total_amount]
         while self._start_time < self._endtime:
 
@@ -49,8 +58,6 @@ class Solver:
             self._mesh.step(self._dt)
             x2.append(self._start_time)
             y2.append(self._mesh.total_amount)
-
-        print('not implemented display of oil amount in the plot')
 
         x, y, cells, amounts = self._mesh.get_plot_data()
         fig, ax = plt.subplots(1, 2, figsize=(12, 4))
@@ -75,8 +82,8 @@ class Solver:
         writer = PillowWriter(self._fps)
         fig, ax = plt.subplots(1, 2, figsize=(12,4))
 
-        with writer.saving(fig, self._outpath + '.gif', 100):
-            print('writing to', self._outpath, '...')
+        with writer.saving(fig, self._prefix + '.gif', 100):
+            print('writing to', self._prefix, '...')
 
             t = linspace(self._start_time, self._endtime, self._steps)
             oil = [0 for _ in t]
@@ -95,17 +102,17 @@ class Solver:
 
                 self._mesh.step(self._dt)
 
+    def save(self):
+        self._mesh.save_current_state(self._prefix + '.txt')
+
+    def load_state(self):
+        raise ModuleNotFoundError(
+            'Load method not implemented'
+        )
+    
     def run(self, save=False):
         self._fps and self.animate()
         self._fps or self.plot()
         
         self._save_state | save and self.save()
         
-
-    def save(self):
-        self._mesh.save_current_state(self._fn + '.txt')
-
-    def load_state(self):
-        raise ModuleNotFoundError(
-            'Load method not implemented'
-        )

@@ -94,7 +94,6 @@ class Meshgrid:
         
         return x, y, cells, amount   
 
-
     def save_current_state(self, filename):
         path = Path.cwd() / 'saved_states'
         if not path.exists():
@@ -102,7 +101,7 @@ class Meshgrid:
         file_path = path / filename
         with open(file_path, 'w') as file:
             #file.write(self.curent_timestep, self.delta_t)
-            file.write('HEADER\n')
+            file.write('INCLUDE SETTINGS OR CONFIGURATION?\n')
             for cell in self._cells.values():
                 file.write(str(cell) + '\n')
 

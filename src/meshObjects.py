@@ -127,7 +127,6 @@ class TriangleCell(Cell):
         # init methods
         self.calculate_centerpoint()
         self.calculate_velocity()
-        # self.calculate_initial_amount()
         self.calculate_area()
 
     @property
@@ -192,22 +191,25 @@ class TriangleCell(Cell):
 
         self._amount += up
 
-    def check_above_zero_cell(self, deltatime) -> bool:
-        '''
-        function to calculte the critical value for deltatime.
-        '''
-        up = 0
-        for neighbor, scaled_normal in self.neighbors:
-            v1 = self.velocity
-            v2 = neighbor.velocity
-            flux = H.flux_function(
-                self.amount, neighbor.amount, v1, v2, scaled_normal
-            )
-            up = up - deltatime/self.area * flux
-            if (self._amount + up) >= 0:
-                return True
-            else:
-                return False
+        if self._amount < 0:
+            self._amount = 0
+
+    # def check_above_zero_cell(self, deltatime) -> bool:
+    #     '''
+    #     function to calculte the critical value for deltatime.
+    #     '''
+    #     up = 0
+    #     for neighbor, scaled_normal in self.neighbors:
+    #         v1 = self.velocity
+    #         v2 = neighbor.velocity
+    #         flux = H.flux_function(
+    #             self.amount, neighbor.amount, v1, v2, scaled_normal
+    #         )
+    #         up = up - deltatime/self.area * flux
+    #         if (self._amount + up) >= 0:
+    #             return True
+    #         else:
+    #             return False
             
     # def calculate_flux(self):
     #     for neighbor, scaled_normal in self.neighbors:
@@ -234,6 +236,7 @@ class LineCell(Cell):
         return f'{self._index} LinCell {self.amount}'
 
     def store_neighbour(self, cell):
+        '''Kept for extendability reasons'''
         # i = 0  # set counter
         # for point in cell._points:  # iterate throug points in possible ngh
         #     if point in self._points:
@@ -254,10 +257,12 @@ class LineCell(Cell):
         return self._centerpoint
 
     def calculate_initial_amount(self, init_loc: tuple | list) -> float:
+        # for extendability purposes
+        # the amount in LineCells dont change for this task
         pass
 
     def update_amount(self):
-        # for extendable purposes
+        # for extendability purposes
         # the amount in LineCells dont change for this task
         pass
 
