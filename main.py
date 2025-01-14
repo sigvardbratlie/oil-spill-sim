@@ -30,11 +30,11 @@ class Main:
     def run(self):
         if self._args.find_all:
             for cfg in config.All():
-                print(cfg)
+                Solver(cfg).run(self._args.save)
 
         elif self._args.folder:
             for cfg in config.InFolder(self._args.folder[0]):
-                print(cfg)
+                Solver(cfg).run(self._args.save)
         
         else:
             for cfg in config.File(self._args.config_file[0]):
