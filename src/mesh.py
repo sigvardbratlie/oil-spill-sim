@@ -121,23 +121,23 @@ class Meshgrid:
             cell.area and cell.update_amount(deltatime) # only update TriCells
         self.calc_total_amount()
 
-    """
-    ARE THESE FUNCTIONS TEMPORARY OR PERMANENT?
-    """
+    # """
+    # ARE THESE FUNCTIONS TEMPORARY OR PERMANENT?
+    # """
 
-    def check_if_above_zero(self,deltatime):
-        for cell in self:
-            if cell.area:
-                if not cell.check_above_zero_cell(deltatime):
-                    return False
-        return True
+    # def check_if_above_zero(self,deltatime):
+    #     for cell in self:
+    #         if cell.area:
+    #             if not cell.check_above_zero_cell(deltatime):
+    #                 return False
+    #     return True
     
-    def calculate_max_dt(self,from_=0,to_=0.006,step=1000):
-        '''
-        calculate the critical value for deltatime. Define a desired range and step
-        '''
-        dt_val = np.linspace(from_,to_,step)
-        for dt in dt_val:
-            if not self.check_if_above_zero(dt):
-                return dt
-        return to_
+    # def calculate_max_dt(self,from_=0,to_=0.006,step=1000):
+    #     '''
+    #     calculate the critical value for deltatime. Define a desired range and step
+    #     '''
+    #     dt_val = np.linspace(from_,to_,step)
+    #     for dt in dt_val:
+    #         if not self.check_if_above_zero(dt):
+    #             return dt
+    #     return to_

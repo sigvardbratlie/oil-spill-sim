@@ -11,7 +11,7 @@ from matplotlib.animation import PillowWriter
 class Solver:
     def __init__(self, cfg:dict):
         # init methods
-        self.set_configuration(cfg)
+        self._set_configuration(cfg)
         
         # attributes
         self._mesh = Meshgrid(cfg)
@@ -19,15 +19,18 @@ class Solver:
         # run solver upon instatiation
         # self.run()
     
-    def set_configuration(self, cfg:dict):
+    def _set_configuration(self, cfg:dict):
         # general setup
         self._save_state = cfg.get('save', False)
+        
         self._start_time = cfg.get('IO', {}).get('start_time', 0)
-        self._steps = cfg.get('IO', {}).get('n_steps', 50)
         self._endtime = cfg.get('IO', {}).get('end_time', 0)
+        self._steps = cfg.get('IO', {}).get('n_steps', 50)
+        
         self._dt = deltatime(
             self._start_time, self._endtime, self._steps
         )
+        
         if self._dt > 0.02:
             print(f'DeltaT should be lower than 0.02, but is {self._dt}')
         
@@ -39,7 +42,8 @@ class Solver:
         
         self._load_file = cfg.get('load_file', False)
 
-        if not (self._start_time and self._load_file):
+        if self._start_time and not self._load_file:
+            print(bool(self._start_time), bool(self._load_file))
             raise ImportError(
                 f'Inconsitancy in TOML config {self._fn}. \n'\
                     'If start time is provided a file to load \n'\
@@ -50,7 +54,13 @@ class Solver:
                 f'start_time must be larger than end_time'
             )
 
-    def plot(self):
+    def _set_output_folder(self):
+        path = Path.cwd() / 'output' / self._prefix
+        if not path.exists():
+            path.mkdir(parents=True)
+        return path
+
+    def _plot(self):
         print('producing plot ...')
         x2, y2 = [self._start_time], [self._mesh.total_amount]
         while self._start_time < self._endtime:
@@ -77,17 +87,20 @@ class Solver:
         ax[1].set_title('Amount in AoI, over time')
 
         fig.colorbar(tpc)
-        plt.show()
+        
+        self._fn = self._set_output_folder() / (self._prefix + '.png')
+        plt.savefig(self._fn)
 
-    def animate(self):
+    def _animate(self):
+        self._fn = self._set_output_folder() / (self._prefix + '.gif')
         writer = PillowWriter(self._fps)
         fig, ax = plt.subplots(1, 2, figsize=(12,4))
 
-        with writer.saving(fig, self._prefix + '.gif', 100):
+        with writer.saving(fig, self._fn, 100):
             print('writing animation to', self._prefix, '...')
 
             t = linspace(self._start_time, self._endtime, self._steps)
-            oil = [0 for _ in t]
+            oil = [0] * len(t)
 
             for i, _ in enumerate(t):
                 x, y, cells, amounts = self._mesh.get_plot_data()
@@ -103,10 +116,10 @@ class Solver:
 
                 self._mesh.step(self._dt)
 
-    def save(self):
+    def _save(self):
         self._mesh.save_current_state(self._prefix + '.txt')
 
-    def load_state(self):
+    def _load_state(self):
         path = Path().cwd() / 'saved_states' / self._load_file
         if path.exists() and path.is_file():
             self._mesh.load_state(path)
@@ -116,10 +129,10 @@ class Solver:
             )
     
     def run(self, save=False):
-        self._load_file and self.load_state()
+        self._load_file and self._load_state()
 
-        self._fps and self.animate()
-        self._fps or self.plot()
+        self._fps and self._animate()
+        self._fps or self._plot()
         
-        self._save_state | save and self.save()
+        self._save_state | save and self._save()
         
