@@ -1,6 +1,6 @@
 # animate2 configuration
 mesh = 'resources/bay.msh'
-load_file = 'animate1.txt'
+load_file = 'video2.txt'
 
 [geometry]  # REQUIRED
 start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
@@ -11,6 +11,6 @@ writeFrequecy = 15 # if no value provided, no video is produced. Only a single p
 
 [IO]
 start_time = 0.5 # if value is provided, load_file must be provided
-end_time = 0.1
+end_time = 1.0
 n_steps = 50
 cmap = 'viridis' # recommended: plasma for gif and viridis for png

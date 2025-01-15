@@ -1,6 +1,6 @@
 # default configuration
 mesh = 'resources/bay.msh'
-# load_file = '' # must be provided if animate.start_time > 0.0
+# load_file = 'input.txr' # must be provided if animate.start_time > 0.0
 save = false
 
 [geometry]  # REQUIRED
@@ -12,6 +12,6 @@ writeFrequecy = 0 # if no value provided, no video is produced. Only a single pl
 
 [IO]
 start_time = 0 # if value is provided, load_file must be provided
-# end_time = 0.0
+end_time = 0.7
 n_steps = 100
 cmap = 'viridis' # recommended: plasma for gif and viridis for png
