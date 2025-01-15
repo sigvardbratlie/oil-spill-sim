@@ -61,8 +61,10 @@ class Solver:
         return path
 
     def _plot(self):
-        self._logger.info(f'producing plot in folder {self._fn}')
+        self._logger.info(f'Producing plot for dt={self._dt}, t={self._endtime}')
+        
         x2, y2 = [self._start_time], [self._mesh.total_amount]
+        
         while self._start_time < self._endtime:
 
             self._start_time += self._dt
@@ -89,7 +91,9 @@ class Solver:
         fig.colorbar(tpc)
         
         self._fn = self._set_output_folder() / (self._prefix + '.png')
+        
         plt.savefig(self._fn)
+        self._logger.info(f'Plot saved to {self._fn}')
 
     def _animate(self):
         self._fn = self._set_output_folder() / (self._prefix + '.gif')
@@ -98,7 +102,6 @@ class Solver:
         fig, ax = plt.subplots(1, 2, figsize=(12,4))
         x, y, cells, amounts = self._mesh.get_plot_data()
         tri_collection = tri.Triangulation(x, y, cells)
-
         tpc = ax[0].tripcolor(tri_collection, facecolors=amounts,
                         cmap=self._cmap, vmin=0, vmax=1)
         fig.colorbar(tpc, ax=ax[0])
@@ -119,8 +122,8 @@ class Solver:
                 oil[i] = self._mesh.total_amount
                 ax[1].clear()
                 ax[1].plot(t, oil)
-                ax[1].set_ylim(top=34)
-                
+
+                ax[1].set_ylim(top=34)  # top fit THIS project. Change for other conditions
                 
                 writer.grab_frame()
 
