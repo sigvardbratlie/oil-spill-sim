@@ -1,9 +1,7 @@
-import sys
-sys.path.append("..")
+# import sys
+# sys.path.append("..")
 from src.helperfunctions import *
 import pytest
-import tomllib
-from pathlib import Path
 import numpy as np
 
 @pytest.mark.parametrize('x,y,exp',[
