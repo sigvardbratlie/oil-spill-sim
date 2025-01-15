@@ -37,7 +37,7 @@ class Main:
         
         self._args = parser.parse_args()
 
-    def get_configs(self):
+    def _get_configs(self):
         if self._args.find_all:
             self._configs = [cfg for cfg in config.All()]
         
@@ -49,17 +49,26 @@ class Main:
             filename = self._args.config_file[0]
             self._configs = [cfg for cfg in config.File(filename)]
 
+    def _get_logger_names(self, cfg:dict):
+        filename = cfg.get('logName',
+                        cfg.get('name').replace('.toml', '.log'))
+        loggername = cfg.get('name')
+        return loggername, filename
+
     def run(self):
-        self.get_configs()
+        self._get_configs()
         for cfg in self._configs:
-            name = cfg.get('logName',
-                           cfg.get('name').replace('.toml', '.log'))
-            logger = Logger(name)
+            # setup logger
+            logname, filename = self._get_logger_names(cfg)
+            logger = Logger(logname, filename)
             logger.warning(f'Running {cfg['name']}')
 
+            # run solver
             Solver(cfg, logger).run(self._args.save)
-        
-        logger.warning('Program Successfully Executed')
+            
+            # clean up
+            logger.warning('Program Successfully Executed')
+            del(logger)
 
 
 if __name__ == '__main__':
