@@ -34,11 +34,14 @@ def test_state_vectorlist(test_state_vector):
         coor_list.append(test_state_vector)
     return coor_list
 
-
-def test_triangle_area(test_state_vectorlist):
-    res = calc_triangle_area(test_state_vectorlist)
-    assert res != None, 'area is not None'
-    assert isinstance(res,float), 'area is not float' 
+@pytest.mark.parametrize('p1,p2,p3,exp',[
+                        (0.63,0.47),(0.64,0.45),(0.65,0.47),(0.00019999999999999966),
+                        (0.26,0.53),(0.27,0.51),(0.28,0.53),(0.0002000000000000001),
+                        (0.76,0.15),(0.77,0.13),(0.78,0.15),(0.00019999999999999966),
+                         ])
+def test_triangle_area(p1,p2,p3,exp):
+    res = calc_triangle_area([p1,p2,p3])
+    assert np.isclose(res,exp)
 
 def test_initial_amount(test_state_cfg):
     res = init_amount(0.33,0.20,test_state_cfg['geometry']['start_point'])
@@ -59,12 +62,14 @@ def test_normal_vectors(points_list,centerpoint,result_normal_vector):
     cal_normal_vector = calc_scaled_normal_vector(points_list, centerpoint)
     assert np.array_equal(result_normal_vector, cal_normal_vector), "Output is wrong"
 
-def test_avg_velocity(test_state_vector):
-    v1 = test_state_vector
-    v2 = test_state_vector
+@pytest.mark.parametrize('v1,v2,exp',[
+                         (0.2,0.5),(0.3,0.1),(0.25,0.3),
+                         (0.9,0.3),(0.0,0.7),(0.45,0.5),
+                         (0,0),(0,0),(0,0)
+                         ])
+def test_avg_velocity(v1,v2,exp):
     res = avg_velocity(v1,v2)
-    assert res != None, 'Output is None'
-    assert isinstance(res,tuple), 'Output is not a tuple'
+    assert res == exp, 'Output is None'
 
 def test_flux(test_state_vector):
     v1 = test_state_vector
