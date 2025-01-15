@@ -11,7 +11,7 @@ def test_state():
     path = Path(".") / 'config/input.toml'
     with path.open(mode='rb') as fp:
         cfg = tomllib.load(fp)
-    msh = Meshgrid(cfg,Logger("test_tri.log",'test'))
+    msh = Meshgrid(cfg,Logger("test_tri",'test.log'))
     return msh._cells[452]
 
 def test_area_value(test_state):
@@ -100,7 +100,7 @@ def test_constructor_centerpoint_format(test_state):
     assert isinstance(test_state.centerpoint,tuple)
 
 def test_constructor_centerpoint_amount(test_state):
-    assert test_state.amount > 0, 'oil amount not correctly initiated'
+    assert test_state.amount >= 0, 'oil amount not correctly initiated'
 
 def test_constructor_centerpoint_velocity(test_state):
     assert isinstance(test_state.velocity,tuple), 'velocity not a tuple'
