@@ -65,7 +65,7 @@ class File(Cfg):
             self._paths = [path]
         else:
             raise FileNotFoundError(
-                f'The required file "{filepath}" does exist in directory {path.parent}'
+                f'The required file "{filepath}" does not exist in directory {path.parent}'
             )
         
         self.load_tomls()

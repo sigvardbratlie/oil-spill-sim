@@ -50,8 +50,7 @@ class Main:
             self._configs = [cfg for cfg in config.File(filename)]
 
     def _get_logger_names(self, cfg:dict):
-        filename = cfg.get('logName',
-                        cfg.get('name').replace('.toml', '.log'))
+        filename = cfg.get('IO', {}).get('logName', 'logfile')
         loggername = cfg.get('name')
         
         if '.log' not in filename:
