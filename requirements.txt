@@ -1,5 +1,5 @@
-jupyter
 numpy
 matplotlib
 meshio
 pytest
+opencv-python
