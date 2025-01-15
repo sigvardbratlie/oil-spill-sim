@@ -1,12 +1,9 @@
 '''
 Module with classes needed to represent a mesh grid.
-Code is reused from submission of assignment 5, inf201, fall 2024
 '''
 import meshio
 from .meshObjects import Point, CellFactory
 from pathlib import Path
-import numpy as np
-
 
 # Container class to represent Mesh grid
 class Meshgrid:
@@ -15,9 +12,13 @@ class Meshgrid:
     Params:
         msh: object returned by meshio.read(.msh-file)
     '''
-    def __init__(self, cfg):
+    def __init__(self, cfg, logger):
+        self._logger = logger
+
         # general setup
         self._msh = meshio.read(cfg['mesh'])
+        self._logger.debug(f'mesh read from {cfg['mesh']}')
+
         self._CF = CellFactory()
 
         # container
@@ -31,10 +32,13 @@ class Meshgrid:
         
         # init methods
         self._create_cells()  # Populate the container with cells
+        self._logger.info(f'{len(self._cells.values())} cells created')
+        
         self._find_neighbours()  # Popluate the cells with neighbours
+        
         self.calc_total_amount()  # update the total amount
 
-        self._index = 0  # for iteration purposes
+        # self._index = 0  # for iteration purposes
     
     @property
     def total_amount(self):
@@ -121,23 +125,3 @@ class Meshgrid:
             cell.area and cell.update_amount(deltatime) # only update TriCells
         self.calc_total_amount()
 
-    # """
-    # ARE THESE FUNCTIONS TEMPORARY OR PERMANENT?
-    # """
-
-    # def check_if_above_zero(self,deltatime):
-    #     for cell in self:
-    #         if cell.area:
-    #             if not cell.check_above_zero_cell(deltatime):
-    #                 return False
-    #     return True
-    
-    # def calculate_max_dt(self,from_=0,to_=0.006,step=1000):
-    #     '''
-    #     calculate the critical value for deltatime. Define a desired range and step
-    #     '''
-    #     dt_val = np.linspace(from_,to_,step)
-    #     for dt in dt_val:
-    #         if not self.check_if_above_zero(dt):
-    #             return dt
-    #     return to_
