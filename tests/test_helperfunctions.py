@@ -1,7 +1,9 @@
 import sys
 sys.path.append("..")
-from settings.helperfunctions import *
+from src.helperfunctions import *
 import pytest
+import tomllib
+from pathlib import Path
 import numpy as np
 
 @pytest.fixture(scope='module')
@@ -9,6 +11,21 @@ def test_state_vector() -> tuple[float,float]:
     x = np.random.random()
     y = np.random.random()
     return x,y
+
+@pytest.fixture(scope='module')
+def test_state_cfg():
+    path = Path(".") / 'config/input.toml'
+    print(path.resolve())
+    with path.open(mode='rb') as fp:
+        cfg = tomllib.load(fp)
+    return cfg
+
+@pytest.fixture(scope='module')
+def test_state_points(test_state_vector):
+    shared_point = []
+    for _ in range(2):
+        shared_point.append(test_state_vector)
+    return shared_point
 
 @pytest.fixture(scope='module')
 def test_state_vectorlist(test_state_vector):
@@ -23,8 +40,8 @@ def test_triangle_area(test_state_vectorlist):
     assert res != None, 'area is not None'
     assert isinstance(res,float), 'area is not float' 
 
-def test_spill():
-    res = spill(0.33,0.20)
+def test_initial_amount(test_state_cfg):
+    res = init_amount(0.33,0.20,test_state_cfg['geometry']['start_point'])
     assert res != None, 'Output is None'
     assert isinstance(res,float), 'spill value is not float'
 
@@ -33,8 +50,14 @@ def test_length(test_state_vector):
     assert res != None, 'Output is None'
     assert isinstance(res,float), 'Length is not float'
 
-def test_normal_vectors():
-    pass
+@pytest.mark.parametrize("points_list, centerpoint, result_normal_vector", 
+    [([(1, 1), (4, 1)], (7 / 3, -1 / 3), np.array([0, 3])),
+     ([(2, 2), (6, 2)], (4, 0), np.array([0, 4]))
+    ])
+
+def test_normal_vectors(points_list,centerpoint,result_normal_vector):
+    cal_normal_vector = calc_scaled_normal_vector(points_list, centerpoint)
+    assert np.array_equal(result_normal_vector, cal_normal_vector), "Output is wrong"
 
 def test_avg_velocity(test_state_vector):
     v1 = test_state_vector

@@ -1,8 +1,11 @@
 # module for helper functions
 import numpy as np
-from settings.settings import INITIAL_SPILL_LOCATION
+# from config.settings import INITIAL_SPILL_LOCATION
 
-def calc_triangle_area(coordinates:list):
+def flowfunction(x, y):
+    return y - 0.2*x, -x
+
+def calc_triangle_area(coordinates:list) -> float:
     a = np.array(coordinates)
     a = np.hstack((a, np.ones((3,1))))
 
@@ -11,27 +14,23 @@ def calc_triangle_area(coordinates:list):
 
     return 0.5 * abs(determinant)
 
-
 # function to calculate initial spread of spill
-def spill(x, y):
-    x_star = np.array(INITIAL_SPILL_LOCATION)
+def init_amount(x, y, init_loc:tuple|list):
+    x_star = np.array(init_loc)
     x = np.array((x, y))
     x, y = x-x_star
     return np.exp(-(abs(length(x, y))**2)/0.01)
-
 
 # Pythagorian length of a vector
 def length(x, y):
     V = np.array([x, y])
     return np.linalg.norm(V)
 
-
 def calc_scaled_normal_vector(points_list:list, centerpoint:tuple):
     """
     use two point as input to calculate the scaled_normal_vector
     
     """
-    outward_vector = {}
     center_x, center_y = centerpoint # unpacking the centerpoint coordinate tuple
     # calculate the norm vector by default in the clockwise direction.
     dx, dy = (points_list[0][0] - points_list[1][0], points_list[0][1] - points_list[1][1])
@@ -55,12 +54,10 @@ def calc_scaled_normal_vector(points_list:list, centerpoint:tuple):
     scaled_vector = normal_vector / normal_length * edge_length
     return scaled_vector
 
-
 def avg_velocity(v1:tuple[float,float], v2:tuple[float,float]) -> tuple[float,float]:
     x1, y1 = v1
     x2, y2 = v2
     return (x1+x2)/2, (y1 + y2)/2
-
 
 def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float],nu:np.ndarray) -> float:
     """
@@ -79,4 +76,8 @@ def flux_function(amount_1, amount_2, v1:tuple[float,float],v2:tuple[float,float
         return amount_1 * dot
     return amount_2 * dot
 
-    
+def deltatime(start, stop, steps):
+    return round((stop-start)/steps, 5)
+
+def linspace(start, stop, steps):
+    return np.linspace(start, stop, num=steps)

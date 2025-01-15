@@ -23,3 +23,10 @@ __pycache__
 
 # program output
 *.gif
+*.txt
+*.log
+*.png
+
+# VSCode stuff
+.vscode
+*cache*
