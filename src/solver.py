@@ -61,7 +61,7 @@ class Solver:
         return path
 
     def _plot(self):
-        print('producing plot ...')
+        self._logger.info(f'producing plot in folder {self._fn}')
         x2, y2 = [self._start_time], [self._mesh.total_amount]
         while self._start_time < self._endtime:
 
@@ -94,10 +94,17 @@ class Solver:
     def _animate(self):
         self._fn = self._set_output_folder() / (self._prefix + '.gif')
         writer = PillowWriter(self._fps)
+        
         fig, ax = plt.subplots(1, 2, figsize=(12,4))
+        x, y, cells, amounts = self._mesh.get_plot_data()
+        tri_collection = tri.Triangulation(x, y, cells)
+
+        tpc = ax[0].tripcolor(tri_collection, facecolors=amounts,
+                        cmap=self._cmap, vmin=0, vmax=1)
+        fig.colorbar(tpc, ax=ax[0])
 
         with writer.saving(fig, self._fn, 100):
-            print('writing animation to', self._prefix, '...')
+            self._logger.info(f'writing animation to {self._fn}')
 
             t = linspace(self._start_time, self._endtime, self._steps)
             oil = [0] * len(t)
@@ -105,14 +112,15 @@ class Solver:
             for i, _ in enumerate(t):
                 x, y, cells, amounts = self._mesh.get_plot_data()
                 tri_collection = tri.Triangulation(x, y, cells)
-                ax[0].tripcolor(tri_collection, facecolors=amounts,
+
+                tpc = ax[0].tripcolor(tri_collection, facecolors=amounts,
                                 cmap=self._cmap, vmin=0, vmax=1)
-                # ax[0].colorbar()
 
                 oil[i] = self._mesh.total_amount
                 ax[1].clear()
                 ax[1].plot(t, oil)
                 ax[1].set_ylim(top=34)
+                
                 
                 writer.grab_frame()
 
