@@ -14,7 +14,7 @@ class Cfg:
         self._configs = []
     
     def load_tomls(self):
-        for path in self._paths:
+        for path in sorted(self._paths):
             with path.open(mode='rb') as fp:
                 value = tomllib.load(fp)
                 self._configs.append(value)
