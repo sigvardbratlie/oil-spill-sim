@@ -196,31 +196,6 @@ class TriangleCell(Cell):
             print(f'Cell {self} is calculated to less than 0')
             self._amount = 0
 
-    # def check_above_zero_cell(self, deltatime) -> bool:
-    #     '''
-    #     function to calculte the critical value for deltatime.
-    #     '''
-    #     up = 0
-    #     for neighbor, scaled_normal in self.neighbors:
-    #         v1 = self.velocity
-    #         v2 = neighbor.velocity
-    #         flux = H.flux_function(
-    #             self.amount, neighbor.amount, v1, v2, scaled_normal
-    #         )
-    #         up = up - deltatime/self.area * flux
-    #         if (self._amount + up) >= 0:
-    #             return True
-    #         else:
-    #             return False
-            
-    # def calculate_flux(self):
-    #     for neighbor, scaled_normal in self.neighbors:
-    #         v1 = self.velocity
-    #         v2 = neighbor.velocity
-    #         flux = H.flux_function(
-    #             self.amount, neighbor.amount, v1, v2, scaled_normal)
-    #     return flux
-
 
 class LineCell(Cell):
     '''
