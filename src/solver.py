@@ -5,7 +5,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import matplotlib.tri as tri
-from matplotlib.animation import PillowWriter
+import cv2
 
 
 class Solver:
@@ -67,19 +67,29 @@ class Solver:
                 'Inconsistant TOML file; Starttime can not be larger than endtime')
             exit()
 
-    def _set_output_folder(self):
-        path = Path.cwd() / 'output' / self._prefix
+    def _set_output_folder(self, pathname:str):
+        path = Path.cwd() / pathname / self._prefix
         if not path.exists():
             path.mkdir(parents=True)
+        self._folder = path
         return path
+    
+    def _cleanup(self):
+        self._set_output_folder('tmp')
+        for f in self._folder.glob('**/*.png'):
+            f.unlink()
+        parent = self._folder.parent
+        self._folder.rmdir()
+        parent.rmdir()
 
-    def _blit(self, ax, x2, y2):
+    def _blit(self, x2, y2):
+        fig, ax = plt.subplots(1, 2, figsize=(12, 4))
         x, y, cells, amounts = self._mesh.get_plot_data()
         
         # create mesh grid plot
         ax[0].clear()
         tri_collection = tri.Triangulation(x, y, cells)
-        self._tpc = ax[0].tripcolor(
+        tpc = ax[0].tripcolor(
             tri_collection, facecolors=amounts,
             cmap=self._cmap, vmin=0, vmax=1)
         ax[0].set_title(f't={self._endtime}, dt={self._dt}')
@@ -95,72 +105,61 @@ class Solver:
         ax[1].set_xlabel('Deltatime')
         ax[1].set_ylabel('Total amount in AoI')
         ax[1].set_title('Amount in AoI, over time')
+
+        fig.colorbar(tpc, ax=ax[0])
+        return fig
     
-    def _plot(self):
-        self._logger and self._logger.info(f'Producing plot for dt={self._dt}, t={self._endtime}')
-        
-        # create output folder
-        self._fn = self._set_output_folder() / (self._prefix + '.png')
-        
-        # set start values of both axis in amount over time plot
-        x2, y2 = [self._start_time], [self._mesh.total_amount]
-        
-        # update mesh state
-        while self._start_time < self._endtime:
-            self._start_time += self._dt
-            self._mesh.step(self._dt)
-            x2.append(self._start_time)
+    def _solve(self):
+        x2 = linspace(self._start_time, self._endtime, self._steps)
+        y2 = []
+
+        for _ in x2:
             y2.append(self._mesh.total_amount)
+            self._mesh.step(self._dt)
         
-        # draw figure
-        self._fig, ax = plt.subplots(1, 2, figsize=(12, 4))
-        self._blit(ax, x2, y2)
-        
-        # add colorbar
-        self._fig.colorbar(self._tpc)
-        
-        # save figure
-        plt.savefig(self._fn)
-        self._logger and self._logger.info(f'Plot saved to {self._fn}')
+        # create output paths
+        self._set_output_folder('output')
+        self._fn = self._folder / f'{self._prefix}.png'
+
+        fig = self._blit(x2, y2)
+        fig.savefig(self._fn)
 
     def _animate(self):
-        self._logger and self._logger.info(f'writing animation to {self._fn}')
+        # set video file name
+        video_path = self._set_output_folder('output') / f'{self._prefix}.mp4'
         
-        # create the output folder
-        self._fn = self._set_output_folder() / (self._prefix + '.gif')
+        # create videoWriter and define Codec
+        width, height, layers = 1200, 400, 3
+        fourcc = cv2.VideoWriter_fourcc(*'avc1')
+        video = cv2.VideoWriter(video_path, fourcc, self._fps, (width, height))
+
+        # set temp output folder
+        self._set_output_folder('tmp')
+
+
+        x2 = linspace(self._start_time, self._endtime, self._steps)
+        y2 = [0] * len(x2)
+
         
-        # set values for both axis
-        t = linspace(self._start_time, self._endtime, self._steps)
-        oil = [0] * len(t)
+        for i, _ in enumerate(x2):
+            fn = self._folder / f'{self._prefix}_{i}.png'
+            
+            y2[i] = self._mesh.total_amount
+            
+            fig = self._blit(x2, y2)
+            fig.savefig(fn)
+            plt.close()
+
+            video.write(cv2.imread(fn))
+
+            self._mesh.step(self._dt)
         
-        # create figure and axes
-        self._fig, ax = plt.subplots(1, 2, figsize=(12,4))
+        cv2.destroyAllWindows()
+        video.release()
 
-        # draw figure
-        self._blit(ax, t, oil)
-        self._fig.colorbar(self._tpc)
+        self._cleanup()
 
-        # instantiate writer
-        writer = PillowWriter(self._fps)
-
-        # iterate, blit and save video
-        with writer.saving(self._fig, self._fn, 100):
-            for i, _ in enumerate(t):
-                # add amount to oil array
-                oil[i] = self._mesh.total_amount
-
-                # draw figure
-                self._blit(ax, t, oil)
-                
-                # grab frame to video
-                writer.grab_frame()
-
-                # step the meshgrid once
-                self._mesh.step(self._dt)
-        
-        self._logger and self._logger.info(f'Animation saved to {self._fn}')
-
-    def _save(self):
+    def _save_mesh(self):
         self._mesh.save_current_state(self._prefix + '.txt')
 
     def _load_state(self):
@@ -178,8 +177,8 @@ class Solver:
 
         # animate or plot
         self._fps and self._animate()
-        self._fps or self._plot()
+        self._fps or self._solve()
         
         # save state to .txt
-        self._save_state | save and self._save()
+        self._save_state | save and self._save_mesh()
         
