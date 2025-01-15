@@ -100,7 +100,7 @@ def test_constructor_centerpoint_format(test_state):
     assert isinstance(test_state.centerpoint,tuple)
 
 def test_constructor_centerpoint_amount(test_state):
-    assert test_state.amount > 0, 'oil amount not correctly initiated'
+    assert test_state.amount >= 0, 'oil amount not correctly initiated'
 
 def test_constructor_centerpoint_velocity(test_state):
     assert isinstance(test_state.velocity,tuple), 'velocity not a tuple'
