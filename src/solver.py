@@ -19,7 +19,6 @@ class Solver:
         
         # attributes
         self._mesh = Meshgrid(cfg, self._logger)
-
         self._logger and self._logger.info(f'Solver successfully instantiated')
     
     def _set_configuration(self, cfg:dict):
@@ -141,7 +140,7 @@ class Solver:
         # instantiate writer
         writer = PillowWriter(self._fps)
 
-
+        # iterate, blit and save video
         with writer.saving(self._fig, self._fn, 100):
             for i, _ in enumerate(t):
                 # add amount to oil array
@@ -155,6 +154,8 @@ class Solver:
 
                 # step the meshgrid once
                 self._mesh.step(self._dt)
+        
+        self._logger and self._logger.info(f'Animation saved to {self._fn}')
 
     def _save(self):
         self._mesh.save_current_state(self._prefix + '.txt')
@@ -169,10 +170,13 @@ class Solver:
             )
     
     def run(self, save=False):
+        # load mesh state from file
         self._load_file and self._load_state()
 
+        # animate or plot
         self._fps and self._animate()
         self._fps or self._plot()
         
+        # save state to .txt
         self._save_state | save and self._save()
         
