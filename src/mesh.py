@@ -114,8 +114,8 @@ class Meshgrid:
             HEADER = file.readline()
             cells = [line.strip().split() for line in file.readlines()]
 
-            for i, kind, amount in cells:
-                self._cells[int(i)].set_amount(float(amount))
+            for i, _, amount in cells:
+                self._cells[int(i)].amount = float(amount)
 
     def calc_total_amount(self):
         self._total_amount = sum([cell.amount for cell in self._aoi_cells])
