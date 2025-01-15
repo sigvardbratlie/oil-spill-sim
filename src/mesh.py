@@ -12,12 +12,12 @@ class Meshgrid:
     Params:
         msh: object returned by meshio.read(.msh-file)
     '''
-    def __init__(self, cfg, logger):
+    def __init__(self, cfg, logger=None):
         self._logger = logger
 
         # general setup
         self._msh = meshio.read(cfg['mesh'])
-        self._logger.debug(f'mesh read from {cfg['mesh']}')
+        self._logger and self._logger.debug(f'mesh read from {cfg['mesh']}')
 
         self._CF = CellFactory()
 
@@ -32,7 +32,7 @@ class Meshgrid:
         
         # init methods
         self._create_cells()  # Populate the container with cells
-        self._logger.info(f'{len(self._cells.values())} cells created')
+        self._logger and self._logger.info(f'{len(self._cells.values())} cells created')
         
         self._find_neighbours()  # Popluate the cells with neighbours
         
