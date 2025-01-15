@@ -55,6 +55,7 @@ class Main:
             name = cfg.get('logName',
                            cfg.get('name').replace('.toml', '.log'))
             logger = Logger(name)
+            logger.warning(f'Running {cfg['name']}')
 
             Solver(cfg, logger).run(self._args.save)
         
