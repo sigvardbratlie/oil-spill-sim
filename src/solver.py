@@ -10,19 +10,22 @@ from matplotlib.animation import PillowWriter
 
 class Solver:
     def __init__(self, cfg:dict, logger):
+        # get logger
+        self._logger = logger
+        
         # init methods
         self._set_configuration(cfg)
+        self._logger.info(f'Configuration set for Solver object')
         
         # attributes
-        self._logger = logger
-        self._mesh = Meshgrid(cfg)
-        
-        # run solver upon instatiation
-        # self.run()
+        self._mesh = Meshgrid(cfg, self._logger)
+
+        self._logger.info(f'Solver successfully instantiated')
     
     def _set_configuration(self, cfg:dict):
         # general setup
         self._save_state = cfg.get('save', False)
+        self._logger.info(f'Save state = {self._save_state}')
         
         self._start_time = cfg.get('IO', {}).get('start_time', 0)
         self._endtime = cfg.get('IO', {}).get('end_time', 0)
@@ -31,9 +34,13 @@ class Solver:
         self._dt = deltatime(
             self._start_time, self._endtime, self._steps
         )
+        self._logger.debug(f'delta time computed to {self._dt}')
         
         if self._dt > 0.02:
-            print(f'DeltaT should be lower than 0.02, but is {self._dt}')
+            self._logger.warning(
+                f'DeltaT should be lower than 0.02, '\
+                    f'but is {self._dt}. '\
+                        'increase step size in TOML.')
         
         self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
         self._fn = cfg.get('name')
@@ -44,15 +51,19 @@ class Solver:
         self._load_file = cfg.get('load_file', False)
 
         if self._start_time and not self._load_file:
-            raise ImportError(
-                f'Inconsitancy in TOML config {self._fn}. \n'\
-                    'If start time is provided a file to load \n'\
+            self._logger.critical(
+                f'Inconsitancy in TOML config {self._fn}. '\
+                    'If start time is provided a file to load'\
                         'must be provided.'
             )
+            exit()
+
         if self._start_time > self._endtime:
-            raise ImportError(
-                f'start_time must be larger than end_time'
-            )
+            self._logger.critical('Inconsistant TOML file; Starttime is not larger than endtime')
+            # raise ImportError(
+            #     f'start_time must be larger than end_time'
+            # )
+            exit()
 
     def _set_output_folder(self):
         path = Path.cwd() / 'output' / self._prefix
