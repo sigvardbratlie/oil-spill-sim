@@ -2,11 +2,11 @@ import logging
 from pathlib import Path
 
 class Logger:
-    def __init__(self, filepath):
+    def __init__(self,loggername, filepath):
         
         self._path = self._create_log_folder() / filepath
 
-        self._logger = logging.getLogger('solution_logger')
+        self._logger = logging.getLogger(f'{loggername}')
         self._logger.setLevel(logging.INFO)
 
         self._create_handlers()
@@ -49,6 +49,7 @@ class Logger:
     
     def critical(self, msg:str):
         self._logger.critical(msg)
+
 
 if __name__ == '__main__':
     logger = Logger('logName.log')
