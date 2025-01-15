@@ -1,6 +1,6 @@
 # animate2 configuration
 mesh = 'resources/bay.msh'
-load_file = 'video2.txt'
+load_file = 'video1.txt'
 
 [geometry]  # REQUIRED
 start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
