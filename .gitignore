@@ -25,6 +25,7 @@ __pycache__
 *.gif
 *.txt
 *.log
+*.png
 
 # VSCode stuff
 .vscode
