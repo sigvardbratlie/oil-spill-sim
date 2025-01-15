@@ -6,33 +6,14 @@ import tomllib
 from pathlib import Path
 import numpy as np
 
-@pytest.fixture(scope='module')
-def test_state_vector() -> tuple[float,float]:
-    x = np.random.random()
-    y = np.random.random()
-    return x,y
-
-@pytest.fixture(scope='module')
-def test_state_cfg():
-    path = Path(".") / 'config/input.toml'
-    print(path.resolve())
-    with path.open(mode='rb') as fp:
-        cfg = tomllib.load(fp)
-    return cfg
-
-@pytest.fixture(scope='module')
-def test_state_points(test_state_vector):
-    shared_point = []
-    for _ in range(2):
-        shared_point.append(test_state_vector)
-    return shared_point
-
-@pytest.fixture(scope='module')
-def test_state_vectorlist(test_state_vector):
-    coor_list = []
-    for _ in range(3):
-        coor_list.append(test_state_vector)
-    return coor_list
+@pytest.mark.parametrize('x,y,exp',[
+    (0.35,0.45,(0.38,-0.35)),
+    (0,0,0),
+    (0.9,0.1,(-0.08,-0.9))
+])
+def test_flowfunction(x,y,exp):
+    res = flowfunction(x,y)
+    assert np.allclose(res,exp)
 
 @pytest.mark.parametrize('p1,p2,p3,exp',[
                         ((0.63,0.47),(0.64,0.45),(0.65,0.47),0.00019999999999999966),
@@ -94,14 +75,3 @@ def test_flux(a1,a2,v1,v2,nu,exp):
 def test_deltatime(start,stop,steps,exp):
     res = deltatime(start,stop,steps)
     assert np.isclose(res,exp)
-
-
-    
-
-
-
-
-
-
-
-
