@@ -193,7 +193,6 @@ class TriangleCell(Cell):
 
         # handle floating point inaccuracies
         if self._amount < 0:
-            print(f'Cell {self} is calculated to less than 0')
             self._amount = 0
 
 
