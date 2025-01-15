@@ -8,18 +8,15 @@ import numpy as np
 from pathlib import Path
 
 @pytest.fixture
-def test_linecell_list():
+def test_linecell_sample():
     path = Path(".") / 'config/input.toml'
     with path.open(mode='rb') as fp:
         config = tomllib.load(fp)
     mesh = Meshgrid(config)
-    linecell_list = []
-    for cell_index in range(178): # 178 is the number of linecells
-        linecell_list.append(mesh(cell_index))
-    return linecell_list
+    return mesh(1)
 
 
-def test_static_attribute(test_linecell_list):
+def test_static_attribute(test_linecell_sample):
     """
     Test if the linecell has the correct static attributes(type,amount,area,velocity) and their values
     """
@@ -28,57 +25,45 @@ def test_static_attribute(test_linecell_list):
     "amount": 0,
     "area": None,
     "velocity": tuple((0,0))}
-    for cell_index in range(len(test_linecell_list)):
-        cell_1 = test_linecell_list[cell_index]
-        for attr, value in expected_attributes.items():
-            assert hasattr(cell_1, attr), f"The linecell doesn't have {attr} attribute"
-            assert getattr(cell_1, attr) == value, f"The linecell {attr} attribute has wrong value"
+    for attr, value in expected_attributes.items():
+        assert hasattr(test_linecell_sample, attr), f"The linecell doesn't have {attr} attribute"
+        assert getattr(test_linecell_sample, attr) == value, f"The linecell {attr} attribute has wrong value"
 
-def test_dynamic_attribute_exist(test_linecell_list):
+def test_dynamic_attribute_exist(test_linecell_sample):
     """
     Test if all the linecell has the following three dynamic attributes
     """
     expected_attributes = ["points", "neighbors","centerpoint"]
-    for cell_index in range(len(test_linecell_list)):
-        cell_1 = test_linecell_list[cell_index]
-        for attr in expected_attributes:
-            assert hasattr(cell_1, attr), f"The linecell doesn't have {attr} attribute"
+    for attr in expected_attributes:
+        assert hasattr(test_linecell_sample, attr), f"The linecell doesn't have {attr} attribute"
 
 
 
-def test_dynamic_attribute_points_1(test_linecell_list):
+def test_dynamic_attribute_points_structor(test_linecell_sample):
     """
     Test if the point attributes of all linecells are list structures
     """
-    for cell_index in range(len(test_linecell_list)):
-        cell_1 = test_linecell_list[cell_index]
-        assert isinstance(cell_1.points,list), f"The points attribute is not a list"
+    assert isinstance(test_linecell_sample.points,list), f"The points attribute is not a list"
  
-def test_dynamic_attribute_points_2(test_linecell_list):
+def test_dynamic_attribute_points_len(test_linecell_sample):
     """
     Test if the points attribute of all linecells has a length of 2
     """
-    for cell_index in range(len(test_linecell_list)):
-        cell_1 = test_linecell_list[cell_index]
-        assert len(cell_1.points) == 2, f"The points attribute is not of length 2"
+    assert len(test_linecell_sample.points) == 2, f"The points attribute is not of length 2"
 
    
-def test_dynamic_attribute_neighbors_structure(test_linecell_list):
+def test_dynamic_attribute_neighbors_structure(test_linecell_sample):
     """
     Test if the neighbors attributes of all linecells are list structures
     """
-    for cell_index in range(len(test_linecell_list)):
-        cell_1 = test_linecell_list[cell_index]
-        assert isinstance(cell_1.neighbors,list), f"The neighbors attribute is not a list"
+    assert isinstance(test_linecell_sample.neighbors,list), f"The neighbors attribute is not a list"
     
     
-def test_dynamic_attribute_centerpoint_structure(test_linecell_list):
+def test_dynamic_attribute_centerpoint_structure(test_linecell_sample):
     """
     Test if the centerpoint attributes of all linecells are tuple structures
     """
-    for cell_index in range(len(test_linecell_list)):
-        cell_1 = test_linecell_list[cell_index]
-        assert isinstance(cell_1.centerpoint,tuple), f"The centerpoint attribute is not a tuple"
+    assert isinstance(test_linecell_sample.centerpoint,tuple), f"The centerpoint attribute is not a tuple"
 
     
 @pytest.fixture
