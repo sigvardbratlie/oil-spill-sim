@@ -49,8 +49,10 @@ class Meshgrid:
 
     def _set_geometry(self, cfg):
         # area of interest i.e. fishing grounds
-        self._init_loc = cfg.get('geometry', {}).get('startPoint', [0.35, 0.45])
+        self._init_loc = cfg.get('geometry', {}).get('start_point', [0.35, 0.45])
         self._aoi = cfg.get('geometry', {}).get('borders', [[0.0, 0.45], [0.0, 0.2]])
+        self._logger and self._logger.debug(f'start point read in as {self._init_loc}')
+        self._logger and self._logger.debug(f'area of interest read in as {self._aoi}')
         self._aoi_cells = []
         
     def _create_cells(self):

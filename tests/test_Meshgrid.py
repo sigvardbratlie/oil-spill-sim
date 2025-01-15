@@ -8,11 +8,16 @@ from pathlib import Path
 import tomllib
 from collections.abc import Iterable
 
-@pytest.fixture(scope='module')
-def test_state():
+@pytest.fixture(scope='module',params=[(0.35,0.45),
+                                       (0.0,0.0),
+                                       (-0.2,0.9),
+                                       (-0.5,-0.3),
+                                       (0.6,-0.1)])
+def test_state(request):
     path = Path(".") / 'config/input.toml'
     with path.open(mode='rb') as fp:
         config = tomllib.load(fp)
+    config['geometry']['start_point'] = request.param
     mesh = Meshgrid(config)
     return mesh
 
