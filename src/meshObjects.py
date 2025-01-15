@@ -35,7 +35,6 @@ class Point:
     def __repr__(self):
         return self.__str__()
 
-
 # base class
 class Cell(ABC):
     '''
@@ -111,7 +110,6 @@ class Cell(ABC):
 
     def __iter__(self):
         return iter(self._points)
-
 
 # child classes
 class TriangleCell(Cell):
@@ -241,7 +239,6 @@ class LineCell(Cell):
         # for extendability purposes
         # the amount in LineCells dont change for this task
         pass
-
 
 # factory class
 class CellFactory:
