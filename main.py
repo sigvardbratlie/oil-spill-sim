@@ -7,8 +7,8 @@ from src.logger import Logger
 
 class Main:
     def __init__(self):
-        self._args = None
         self._parse_args()
+        self._get_configs()
 
     def _parse_args(self):
         parser = argparse.ArgumentParser()
@@ -53,10 +53,15 @@ class Main:
         filename = cfg.get('logName',
                         cfg.get('name').replace('.toml', '.log'))
         loggername = cfg.get('name')
+        
+        if '.log' not in filename:
+            filename = filename + '.log'
+
         return loggername, filename
 
     def run(self):
         self._get_configs()
+        
         for cfg in self._configs:
             # setup logger
             logname, filename = self._get_logger_names(cfg)

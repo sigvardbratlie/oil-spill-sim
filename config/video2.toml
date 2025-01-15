@@ -1,16 +1,17 @@
-# animate2 configuration
-mesh = 'resources/bay.msh'
-load_file = 'video1.txt'
+# video2 configuration
+[settings]
+tStart = 0.5 # if value is provided, load_file must be provided
+nSteps = 50
+tEnd = 1.0
 
-[geometry]  # REQUIRED
+[geometry]
+meshName = 'bay.msh'
 start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
-area_of_interest = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
-
-[animate]
-writeFrequecy = 15 # if no value provided, no video is produced. Only a single plot
+borders = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
 
 [IO]
-start_time = 0.5 # if value is provided, load_file must be provided
-end_time = 1.0
-n_steps = 50
+logName = 'video1'
+writeFrequecy = 15 # if no value provided, no video is produced. Only a single plot
+save = true
+restartFile = 'video1.txt'
 cmap = 'viridis' # recommended: plasma for gif and viridis for png

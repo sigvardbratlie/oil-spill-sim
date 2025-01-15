@@ -1,17 +1,17 @@
 # default configuration
-mesh = 'resources/bay.msh'
-# load_file = 'input.txr' # must be provided if animate.start_time > 0.0
-save = false
+[settings]
+tStart = 0 # if value is provided, load_file must be provided
+nSteps = 100
+tEnd = 0.7
 
 [geometry]  # REQUIRED
+meshName = 'bay.msh'
 start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
-area_of_interest = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
-
-[animate]
-writeFrequecy = 0 # if no value provided, no video is produced. Only a single plot
+borders = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
 
 [IO]
-start_time = 0 # if value is provided, load_file must be provided
-end_time = 0.7
-n_steps = 100
+logName = 'name_of_logfile'
+writeFrequecy = 0 # if no value provided, no video is produced. Only a single plot
+save = false
+# restartFile = 'input.txt' # must be provided if animate.start_time > 0.0
 cmap = 'viridis' # recommended: plasma for gif and viridis for png
