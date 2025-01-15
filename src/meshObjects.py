@@ -99,7 +99,8 @@ class Cell(ABC):
     def update_amount(self):
         pass
 
-    def set_amount(self, value: float | int) -> None:
+    @amount.setter
+    def amount(self, value: float | int) -> None:
         self._amount = value
 
     def __str__(self):
