@@ -15,6 +15,7 @@ class Solver:
         
         # init methods
         self._set_configuration(cfg)
+        self._check_config()
         self._logger and self._logger.info(f'Configuration set for Solver object')
         
         # attributes
@@ -22,46 +23,48 @@ class Solver:
         self._logger and self._logger.info(f'Solver successfully instantiated')
     
     def _set_configuration(self, cfg:dict):
-        # general setup
-        self._save_state = cfg.get('save', False)
-        self._logger and self._logger.info(f'Save state = {self._save_state}')
-        
-        self._start_time = cfg.get('IO', {}).get('start_time', 0)
-        self._endtime = cfg.get('IO', {}).get('end_time', 0)
-        self._steps = cfg.get('IO', {}).get('n_steps', 50)
+        # SETTINGS setup
+        self._start_time = cfg.get('settings', {}).get('tStart', 0) #
+        self._steps = cfg.get('settings', {}).get('nSteps', 50) #
+        self._endtime = cfg.get('settings', {}).get('tEnd', 0) #
         
         self._dt = deltatime(
             self._start_time, self._endtime, self._steps
         )
         self._logger and self._logger.debug(f'delta time computed to {self._dt}')
         
+        # GEOMETRY passed to Meshgrid()
+
+        # IO setup
+        self._fps = cfg.get('IO', {}).get('writeFrequecy', 0)
+        self._save_state = cfg.get('IO', {}).get('save', False)
+        
+        self._logger and self._logger.info(f'Save state = {self._save_state}')
+        
+        self._load_file = cfg.get('IO', {}).get('restartFile', False)
+        self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
+        
+        # custom
+        self._fn = cfg.get('name') # get the filepath for TOML
+        self._prefix = cfg['name'].split('.')[0]
+          
+    def _check_config(self):
         if self._dt > 0.02:
             self._logger and self._logger.warning(
                 f'DeltaT should be lower than 0.02, '\
                     f'but is {self._dt}. '\
                         'increase step size in TOML.')
-        
-        self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
-        self._fn = cfg.get('name')
-        self._prefix = cfg['name'].split('.')[0]
-        
-        self._fps = cfg.get('animate', {}).get('writeFrequecy', 0)
-        
-        self._load_file = cfg.get('load_file', False)
-
+            
         if self._start_time and not self._load_file:
             self._logger and self._logger.critical(
                 f'Inconsitancy in TOML config {self._fn}. '\
                     'If start time is provided a file to load'\
-                        'must be provided.'
-            )
+                        'must be provided.')
             exit()
 
         if self._start_time > self._endtime:
-            self._logger and self._logger.critical('Inconsistant TOML file; Starttime is not larger than endtime')
-            # raise ImportError(
-            #     f'start_time must be larger than end_time'
-            # )
+            self._logger and self._logger.critical(
+                'Inconsistant TOML file; Starttime can not be larger than endtime')
             exit()
 
     def _set_output_folder(self):

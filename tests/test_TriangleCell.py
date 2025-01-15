@@ -1,9 +1,7 @@
-import sys
 import pytest
 import numpy as np
 from src.meshObjects import TriangleCell,Point
 import tomllib
-import os
 from pathlib import Path
 from src.mesh import Meshgrid
 from src.logger import Logger
@@ -13,22 +11,21 @@ def test_state():
     path = Path(".") / 'config/input.toml'
     with path.open(mode='rb') as fp:
         cfg = tomllib.load(fp)
-    msh = Meshgrid(cfg,Logger("test"))
+    msh = Meshgrid(cfg,Logger("test_tri.log",'test'))
     return msh._cells[452]
 
-    
-def test_area_zero(test_state):
-    '''tests if the area is greater than zero '''
-    res = test_state.calculate_area()
-    assert res > 0, 'output less than zero'
-
-def test_area_zero(test_state):
+def test_area_value(test_state):
     '''controll of the calculated value of the area'''
     x = [p.x for p in test_state.points]
     y = [p.y for p in test_state.points]
     a = (x[0]*(y[1]-y[2])+x[1]*(y[2]-y[0])+x[2]*(y[0]-y[1]))/2
     res = test_state.calculate_area()
     assert np.isclose(res,a), 'wrong output'
+
+def test_area_zero(test_state):
+    '''tests if the area is greater than zero '''
+    res = test_state.calculate_area()
+    assert res > 0, 'output less than zero'
 
 def test_init_amount_zero(test_state):
     start_point = np.array((0.35,0.45))
@@ -92,14 +89,26 @@ def test_update_amount_zero(test_state):
     test_state.update_amount(0.01)
     assert test_state.amount>=0,'amount is less then zero'
 
-def test_triangle_constructor(test_state):
-    assert test_state.index != None, 'index is None'
+def test_constructor_index(test_state):
+    '''test for the index'''
+    assert test_state.index == 452, 'index value not correct'
+
+def test_constructor_points(test_state):
     assert len(test_state.points) == 3, 'point list is not len(3)'
-    assert test_state.centerpoint != None, 'center point not calculated'
+
+def test_constructor_centerpoint_format(test_state):
     assert isinstance(test_state.centerpoint,tuple)
-    # assert test_state.amount > 0, 'oil amount not correctly initiated'
+
+def test_constructor_centerpoint_amount(test_state):
+    assert test_state.amount > 0, 'oil amount not correctly initiated'
+
+def test_constructor_centerpoint_velocity(test_state):
     assert isinstance(test_state.velocity,tuple), 'velocity not a tuple'
+
+def test_constructor_centerpoint_velocity(test_state):
     assert test_state.velocity != None,'velocity is None'
+
+def test_constructor_centerpoint_area(test_state):
     assert test_state.area >0,'Area not correctly initiated'
 
 

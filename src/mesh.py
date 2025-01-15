@@ -14,21 +14,15 @@ class Meshgrid:
     '''
     def __init__(self, cfg, logger=None):
         self._logger = logger
-
-        # general setup
-        self._msh = meshio.read(cfg['mesh'])
-        self._logger and self._logger.debug(f'mesh read from {cfg['mesh']}')
-
         self._CF = CellFactory()
 
         # container
         self._cells = {}
-        self._init_loc = cfg['geometry']['start_point']
-
-        # area of interest i.e. fishing grounds
-        self._aoi = cfg['geometry']['area_of_interest']
-        self._aoi_cells = []
         self._total_amount = 0
+
+        # general setup
+        self._read_file(cfg) # read in mesh
+        self._set_geometry(cfg)
         
         # init methods
         self._create_cells()  # Populate the container with cells
@@ -37,8 +31,6 @@ class Meshgrid:
         self._find_neighbours()  # Popluate the cells with neighbours
         
         self.calc_total_amount()  # update the total amount
-
-        # self._index = 0  # for iteration purposes
     
     @property
     def total_amount(self):
@@ -50,6 +42,17 @@ class Meshgrid:
     def __iter__(self):
         return iter(self._cells.values())
 
+    def _read_file(self, cfg):
+        rf = cfg.get('settings', {}).get('meshName', 'bay.msh')
+        self._msh = meshio.read(rf)
+        self._logger and self._logger.debug(f'mesh read from {rf}')
+
+    def _set_geometry(self, cfg):
+        # area of interest i.e. fishing grounds
+        self._init_loc = cfg.get('geometry', {}).get('startPoint', [0.35, 0.45])
+        self._aoi = cfg.get('geometry', {}).get('borders', [[0.0, 0.45], [0.0, 0.2]])
+        self._aoi_cells = []
+        
     def _create_cells(self):
         # setup Points in a dict for easy access
         points_dict = {i: Point(i, x, y) 

@@ -7,7 +7,7 @@ class Logger:
         self._path = self._create_log_folder() / filepath
 
         self._logger = logging.getLogger(f'{loggername}')
-        self._logger.setLevel(logging.INFO)
+        self._logger.setLevel(logging.DEBUG)
 
         self._create_handlers()
 
@@ -15,7 +15,7 @@ class Logger:
         file_handler = logging.FileHandler(self._path, mode='w')
         console_handler = logging.StreamHandler()
 
-        file_handler.setLevel(logging.INFO)  # Log all levels to the file
+        file_handler.setLevel(logging.DEBUG)  # Log all levels to the file
         console_handler.setLevel(logging.WARNING)  # Log only warnings and above to the console
 
         # Create formatters and add them to the handlers

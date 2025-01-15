@@ -1,16 +1,16 @@
-# animate1
-mesh = 'resources/bay.msh'
-save = true # will be overridden to True if CLI flag -s is provided
+# default configuration
+[settings]
+tStart = 0 # if value is provided, load_file must be provided
+nSteps = 50
+tEnd = 0.5
 
 [geometry]  # REQUIRED
+meshName = 'bay.msh'
 start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
-area_of_interest = [[0.0, 0.45], [0.0, 0.2]]  # [[FLOAT, FLOAT], [FLOAT, FLOAT]]
-
-[animate]
-writeFrequecy = 15 # if no value provided, no video is produced. Only a single plot
+borders = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
 
 [IO]
-start_time = 0.0 # if value is provided, load_file must be provided
-end_time = 0.5
-n_steps = 50
-cmap = 'viridis'
+logName = 'video1'
+writeFrequecy = 15 # if no value provided, no video is produced. Only a single plot
+save = true
+cmap = 'viridis' # recommended: plasma for gif and viridis for png
