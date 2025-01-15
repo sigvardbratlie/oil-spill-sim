@@ -1,9 +1,7 @@
-import sys
 import pytest
 import numpy as np
 from src.meshObjects import TriangleCell,Point
 import tomllib
-import os
 from pathlib import Path
 from src.mesh import Meshgrid
 from src.logger import Logger
