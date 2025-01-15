@@ -11,7 +11,7 @@ def test_state():
     path = Path(".") / 'config/input.toml'
     with path.open(mode='rb') as fp:
         cfg = tomllib.load(fp)
-    msh = Meshgrid(cfg,Logger("test_tri.log",'test'))
+    msh = Meshgrid(cfg,Logger("test_tri",'test.log'))
     return msh._cells[452]
 
 def test_area_value(test_state):
