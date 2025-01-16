@@ -53,7 +53,6 @@ class Main:
 
     def run(self):
         self._get_configs()
-        print(self._configs)
         
         for cfg in self._configs:
             print(cfg.tomlName, cfg.logName)
