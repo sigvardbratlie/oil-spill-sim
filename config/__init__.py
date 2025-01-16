@@ -21,7 +21,7 @@ class Presets:
         self._nSteps= cfg.get('settings', {}).get('nSteps', 50) #
         self._tEnd = cfg.get('settings', {}).get('tEnd', 0) #
         
-        self._dt = (self._tEnd - self._tStart) / self._nSteps
+        self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
         
         # GEOMETRY
         self._geometry = cfg.get('geometry', {})
