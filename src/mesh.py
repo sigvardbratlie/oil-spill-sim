@@ -60,6 +60,9 @@ class Meshgrid:
        
         
     def _create_cells(self):
+        '''
+        creates all Triangle and Line cells with the cell factory and calculates the initial amount
+        '''
         # setup Points in a dict for easy access
         points_dict = {i: Point(i, x, y) 
                        for i,(x, y, _) in enumerate(self._msh.points)}
@@ -87,7 +90,7 @@ class Meshgrid:
                     cell_index += 1 # increase counter
         
     def _find_neighbours(self):  
-        # find neighbours
+        '''finds all neighbours for all cells and stores them in the cell object'''
         for cell_index in self._cells.keys(): # iterate through all cells
             cell = self._cells[cell_index]
             
@@ -95,7 +98,11 @@ class Meshgrid:
                 if key != cell_index: # skip the current cell with cell_index
                     cell.store_neighbour(self._cells[key]) # run neighbour check for all cells
 
-    def get_plot_data(self) -> tuple:
+    def get_plot_data(self) -> tuple[np.ndarray,np.ndarray,list,list]:
+        '''
+        calculates the necessary data for plotting
+        :return: a tuple with all x-values, v-values,cells and the amounts
+        '''
         points = self._msh.points
         x, y = points[:,0], points[:,1]
         
@@ -106,7 +113,11 @@ class Meshgrid:
                 amount.append(cell.amount)
         return x, y, cells, amount   
 
-    def save_current_state(self, filename):
+    def save_current_state(self, filename:str):
+        '''
+        saves the current state to the "saved_states" folder. If the folder does not exist, the program wil create it.
+        :param filename: the name of the file with suffix
+        '''
         path = Path.cwd() / 'saved_states'
         if not path.exists():
             path.mkdir(parents=True)
@@ -118,18 +129,26 @@ class Meshgrid:
             for cell in self._cells.values():
                 file.write(str(cell) + '\n')
 
-    def load_state(self, filename):
-        with open(filename, 'r') as file:
+    def load_state(self, filepath:str):
+        '''
+        loads and reads in the saved_state file and updates the amounts of each cell
+        :param filename: the name of the filepath with suffix
+        '''
+        with open(filepath, 'r') as file:
             HEADER = file.readline()
             cells = [line.strip().split() for line in file.readlines()]
-
             for i, _, amount in cells:
                 self._cells[int(i)].amount = float(amount)
 
     def calc_total_amount(self):
-        self._total_amount = sum([cell.amount for cell in self._aoiCells])
+        '''calculates the total amount of oil in the area of interest'''
+        self._total_amount = sum([cell.amount for cell in self._aoi_cells])
     
     def step(self, deltatime:float):
+        '''
+        updates all the amounts in each cell according to the deltatime
+        :param deltatime: the size of each step in the simulation
+        '''
         for cell in self:
             cell.area and cell.update_amount(deltatime) # only update TriCells
         self.calc_total_amount()

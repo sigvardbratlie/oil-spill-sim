@@ -137,7 +137,7 @@ class TriangleCell(Cell):
 
     def store_neighbour(self, ncell):
         shared_points = []
-        for point in ncell._points:  # iterate thoug points of ngh candidate
+        for point in ncell.points:  # iterate thoug points of ngh candidate
             if point in self._points:
                 shared_points.append(point.coordinate)
 
@@ -213,8 +213,8 @@ class LineCell(Cell):
     def store_neighbour(self, cell):
         '''Kept for extendability reasons'''
         # i = 0  # set counter
-        # for point in cell._points:  # iterate throug points in possible ngh
-        #     if point in self._points:
+        # for point in cell.points:  # iterate throug points in possible ngh
+        #     if point in self.points:
         #         i += 1
         # if i == 0:  # not a neighbour
         #     return
