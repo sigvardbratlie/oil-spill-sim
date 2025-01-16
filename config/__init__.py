@@ -47,9 +47,6 @@ class Presets:
         if '.log' not in self.logName:
             self._logName = self.logName.split('.')[0] + '.log'
 
-        if self._tomlName is None:
-            raise ImportError
-
         if self._dt > 0.02:
             raise ImportError(
                 f'DeltaT should be lower than 0.02, '\
@@ -82,7 +79,7 @@ class Presets:
     # settings
     @property
     def tStart(self):
-        return self._tEnd
+        return self._tStart
         
     @property
     def nSteps(self):
