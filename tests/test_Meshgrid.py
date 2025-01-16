@@ -25,17 +25,17 @@ def test_state(request):
     return mesh
 
 def test_call_linecell(test_state):
-    'test that the call function on Meshgrid returns the correct Cell class'
+    '''test that the call function on Meshgrid returns the correct Cell class'''
     res = test_state(1)
     assert isinstance(res,LineCell),'Not an LineCellClass'
 
 def test_call_tricell(test_state):
-    'test that the call function on Meshgrid returns the correct Cell class'
+    '''test that the call function on Meshgrid returns the correct Cell class'''
     res = test_state(452)
     assert isinstance(res,TriangleCell),'Not an TriangleCelllass'
 
 def test_iter(test_state):
-    'test that Meshgrid iteration gives Cell classes'
+    '''test that Meshgrid iteration gives Cell classes'''
     iterator = iter(test_state)
     assert isinstance(next(iterator),LineCell),'First value is not an LineCell'
     assert isinstance(next(iterator),LineCell),'Second value is not an LineCell'
