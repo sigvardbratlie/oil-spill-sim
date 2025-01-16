@@ -1,5 +1,9 @@
+'''
+Module to handle solving of a simulation
+'''
 from .mesh import Meshgrid
-from .helperfunctions import deltatime, linspace
+from .helperfunctions import linspace
+from .logger import Logger
 
 from pathlib import Path
 
@@ -10,63 +14,38 @@ import config
 
 
 class Solver:
-    def __init__(self, cfg:config.Presets, logger=None):
+    '''
+    Class Solver
+        params:
+            cfg: config.Presets
+            logger: Logger, default None
+
+        methods:
+            plot(x2:arrayLike, y2:arrayLike):
+                plots the current state of
+                the meshgrid, and a lineplot
+                from the x2, y2 parameters.
+            returns a plt.Figure()
+
+            solve()
+                iterates over the timeline given
+                in config file, and recalculate
+                meshgrid state at each iteration
+                creates a plot
+    '''
+    def __init__(self, cfg:config.Presets, logger:Logger=None):
         # get logger
         self._logger = logger
         self._cfg = cfg
+        self._logger and self._logger.debug(
+            f'Logger and Configuration set for Solver object'
+            )
         
         # init methods
-        # self._set_configuration(cfg)
-        # self._check_config()
-        # self._logger and self._logger.info(f'Configuration set for Solver object')
         
         # attributes
         self._mesh = Meshgrid(self._cfg, self._logger)
         self._logger and self._logger.info(f'Solver successfully instantiated')
-    
-    def _set_configuration(self):
-        # # SETTINGS setup
-        # self._cfg.tStart# = cfg.tStart #cfg.get('settings', {}).get('tStart', 0) #
-        # self._cfg.nSteps# = cfg.nSteps #cfg.get('settings', {}).get('nSteps', 50) #
-        # self._cfg.tEnd# = cfg.tEnd #cfg.get('settings', {}).get('tEnd', 0) #
-        
-        # self._cfg.dt# = cfg.dt
-        # self._logger and self._logger.debug(f'delta time computed to {self._cfg.dt}')
-        
-        # # GEOMETRY passed to Meshgrid()
-
-        # # IO setup
-        # self._cfg.wF# = cfg.wF #cfg.get('IO', {}).get('writeFrequecy', 0)
-        # self._cfg.save# = cfg.save #cfg.get('IO', {}).get('save', False)
-        
-        # self._logger and self._logger.info(f'Save state = {self._cfg.save}')
-        
-        # self._cfg.restartFile# = cfg.restartFile #cfg.get('IO', {}).get('restartFile', False)
-        # self._cfg.cmap = cfg.cmap #cfg.get('IO', {}).get('cmap', 'viridis')
-        
-        # TOML
-        # self._fn = self._cfg.tomlPath #cfg.get('name') # get the filepath for TOML
-        # self._cfg.tomlName = self._cfg.tomlName #cfg['name'].split('.')[0]
-          
-    # def _check_config(self):
-    #     if self._cfg.dt > 0.02:
-    #         self._logger and self._logger.warning(
-    #             f'DeltaT should be lower than 0.02, '\
-    #                 f'but is {self._cfg.dt}. '\
-    #                     'increase step size in TOML.')
-            
-    #     if self._cfg.tStart# and not self._cfg.restartFile:
-    #         self._logger and self._logger.critical(
-    #             f'Inconsitancy in TOML config {self._fn}. '\
-    #                 'If start time is provided a file to load'\
-    #                     'must be provided.')
-    #         exit()
-
-    #     if self._cfg.tStart# > self._cfg.tEnd#:
-    #         self._logger and self._logger.critical(
-    #             'Inconsistant TOML file; Starttime can not be larger than endtime')
-    #         exit()
-        pass
 
     def _set_output_folder(self, pathname:str):
         path = Path.cwd() / pathname / self._cfg.tomlName
@@ -77,6 +56,11 @@ class Solver:
     
     def _cleanup(self):
         self._set_output_folder('tmp')
+
+        self._logger and self.logger.info(
+            f'running removal of {self._folder}'
+            )
+        
         for f in self._folder.glob('**/*.png'):
             f.unlink()
         parent = self._folder.parent
@@ -113,7 +97,7 @@ class Solver:
     def solve(self):
         x2 = linspace(self._cfg.tStart, self._cfg.tEnd, self._cfg.nSteps)
         y2 = []
-
+        
         for _ in x2:
             y2.append(self._mesh.total_amount)
             self._mesh.step(self._cfg.dt)

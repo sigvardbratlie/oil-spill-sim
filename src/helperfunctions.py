@@ -173,6 +173,7 @@ def linspace(start:float|int, stop:float|int, steps:int)-> np.ndarray:
         The result will include both the starting and stop values.
     """
     return np.linspace(start, stop, num=steps)
+
 """
 This module provides the basic formula functions 
 and arithmetic operations required in the simulation process.
