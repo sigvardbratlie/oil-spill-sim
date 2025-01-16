@@ -55,7 +55,6 @@ class Main:
         self._get_configs()
         
         for cfg in self._configs:
-            print(cfg.tomlName, cfg.logName)
             # setup logger
             logger = Logger(cfg.tomlName, cfg.logName)
             logger.warning(f'Running configuration in {cfg.tomlPath}')
