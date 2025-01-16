@@ -6,6 +6,7 @@ from src.mesh import Meshgrid
 from src.meshObjects import TriangleCell,LineCell
 from pathlib import Path
 import tomllib
+import config
 from collections.abc import Iterable
 
 @pytest.fixture(scope='module',params=[(0.35,0.45),
@@ -17,11 +18,14 @@ def test_state(request):
     '''
     Fixture for Meshgrid. All tests are run for different starting points.
     '''
-    path = Path(".") / 'config/video1.toml'
+    filepath = 'video1'
+    path = Path(".") / 'config' / (filepath + '.toml')
     with path.open(mode='rb') as fp:
-        config = tomllib.load(fp)
-    config['geometry']['start_point'] = request.param
-    mesh = Meshgrid(config)
+        cfg = tomllib.load(fp)
+    cfg['path'] = filepath
+    cfg = config.Presets(cfg)
+    cfg._startPoint = request.param
+    mesh = Meshgrid(cfg)
     return mesh
 
 def test_call_linecell(test_state):
