@@ -52,18 +52,12 @@ class Meshgrid:
         '''
         self._msh = meshio.read(self._cfg.meshName)
         self._logger and self._logger.debug(f'mesh read from {self._cfg.meshName}')
-
-    # def _set_geometry(self, cfg):
-    #     # area of interest i.e. fishing grounds
-    #     # self._cfg.startPoint# = self._cfg.startPoint #cfg['start_point']
-    #     # self._cfg.borders# = cfg['borders']
-    #     self._logger and self._logger.debug(f'start point read in as {self._cfg.startPoint}')
-    #     self._logger and self._logger.debug(f'area of interest read in as {self._cfg.borders}')
        
         
     def _create_cells(self):
         '''
-        creates all Triangle and Line cells with the cell factory and calculates the initial amount
+        creates all Triangle and Line cells with the cell factory
+        and calculates the initial amount
         '''
         # setup Points in a dict for easy access
         points_dict = {i: Point(i, x, y) 
@@ -92,7 +86,10 @@ class Meshgrid:
                     cell_index += 1 # increase counter
         
     def _find_neighbours(self):  
-        '''finds all neighbours for all cells and stores them in the cell object'''
+        '''
+        finds all neighbours for all cells 
+        and stores them in the cell object
+        '''
         for cell_index in self._cells.keys(): # iterate through all cells
             cell = self._cells[cell_index]
             
