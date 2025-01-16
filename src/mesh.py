@@ -4,7 +4,7 @@ Module with classes needed to represent a mesh grid.
 import meshio
 from .meshObjects import Point, CellFactory
 from pathlib import Path
-
+import numpy as np
 import config
 
 # Container class to represent Mesh grid
@@ -12,7 +12,8 @@ class Meshgrid:
     '''
     Container class to represent Mesh grid
     Params:
-        msh: object returned by meshio.read(.msh-file)
+        cfg: config.Presets object
+        logger: logger object | None
     '''
     def __init__(self, cfg:config.Presets, logger=None):
         self._logger = logger
@@ -27,14 +28,11 @@ class Meshgrid:
 
         # general setup
         self._read_file() # read in mesh
-        # self._set_geometry(cfg.geometry)
         
         # init methods
         self._create_cells()  # Populate the container with cells
-        self._logger and self._logger.info(f'{len(self._cells.values())} cells created')
-        
+        self._logger and self._logger.debug(f'{len(self._cells.values())} cells created')
         self._find_neighbours()  # Popluate the cells with neighbours
-        
         self.calc_total_amount()  # update the total amount
     
     @property
@@ -48,6 +46,10 @@ class Meshgrid:
         return iter(self._cells.values())
 
     def _read_file(self):
+        '''
+        Reads the .msh file specified in configuration.
+        Assigns a meshio object to self._msh.
+        '''
         self._msh = meshio.read(self._cfg.meshName)
         self._logger and self._logger.debug(f'mesh read from {self._cfg.meshName}')
 
@@ -115,7 +117,8 @@ class Meshgrid:
 
     def save_current_state(self, filename:str):
         '''
-        saves the current state to the "saved_states" folder. If the folder does not exist, the program wil create it.
+        saves the current state to the "saved_states" folder.
+        If the folder does not exist, the program wil create it.
         :param filename: the name of the file with suffix
         '''
         path = Path.cwd() / 'saved_states'
@@ -142,7 +145,7 @@ class Meshgrid:
 
     def calc_total_amount(self):
         '''calculates the total amount of oil in the area of interest'''
-        self._total_amount = sum([cell.amount for cell in self._aoi_cells])
+        self._total_amount = sum([cell.amount for cell in self._aoiCells])
     
     def step(self, deltatime:float):
         '''
