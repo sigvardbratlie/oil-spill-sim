@@ -2,11 +2,11 @@ import logging
 from pathlib import Path
 
 class Logger:
-    def __init__(self,loggername, filepath):
+    def __init__(self, nameOfLogger:str, fileName:str|Path):
         
-        self._path = self._create_log_folder() / filepath
+        self._path = self._create_log_folder() / fileName
 
-        self._logger = logging.getLogger(f'{loggername}')
+        self._logger = logging.getLogger(f'{nameOfLogger}')
         self._logger.setLevel(logging.DEBUG)
 
         self._create_handlers()

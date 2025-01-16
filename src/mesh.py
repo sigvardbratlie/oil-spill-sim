@@ -5,6 +5,8 @@ import meshio
 from .meshObjects import Point, CellFactory
 from pathlib import Path
 
+import config
+
 # Container class to represent Mesh grid
 class Meshgrid:
     '''
@@ -12,17 +14,20 @@ class Meshgrid:
     Params:
         msh: object returned by meshio.read(.msh-file)
     '''
-    def __init__(self, cfg, logger=None):
+    def __init__(self, cfg:config.Presets, logger=None):
         self._logger = logger
+        self._cfg = cfg
+        
         self._CF = CellFactory()
 
-        # container
+        # containers
         self._cells = {}
+        self._aoiCells = []
         self._total_amount = 0
 
         # general setup
-        self._read_file(cfg) # read in mesh
-        self._set_geometry(cfg)
+        self._read_file() # read in mesh
+        # self._set_geometry(cfg.geometry)
         
         # init methods
         self._create_cells()  # Populate the container with cells
@@ -42,18 +47,17 @@ class Meshgrid:
     def __iter__(self):
         return iter(self._cells.values())
 
-    def _read_file(self, cfg):
-        rf = cfg.get('settings', {}).get('meshName', 'bay.msh')
-        self._msh = meshio.read(rf)
-        self._logger and self._logger.debug(f'mesh read from {rf}')
+    def _read_file(self):
+        self._msh = meshio.read(self._cfg.meshName)
+        self._logger and self._logger.debug(f'mesh read from {self._cfg.meshName}')
 
-    def _set_geometry(self, cfg):
-        # area of interest i.e. fishing grounds
-        self._init_loc = cfg.get('geometry', {}).get('start_point', [0.35, 0.45])
-        self._aoi = cfg.get('geometry', {}).get('borders', [[0.0, 0.45], [0.0, 0.2]])
-        self._logger and self._logger.debug(f'start point read in as {self._init_loc}')
-        self._logger and self._logger.debug(f'area of interest read in as {self._aoi}')
-        self._aoi_cells = []
+    # def _set_geometry(self, cfg):
+    #     # area of interest i.e. fishing grounds
+    #     # self._cfg.startPoint# = self._cfg.startPoint #cfg['start_point']
+    #     # self._cfg.borders# = cfg['borders']
+    #     self._logger and self._logger.debug(f'start point read in as {self._cfg.startPoint}')
+    #     self._logger and self._logger.debug(f'area of interest read in as {self._cfg.borders}')
+       
         
     def _create_cells(self):
         # setup Points in a dict for easy access
@@ -70,13 +74,13 @@ class Meshgrid:
 
                     points = [points_dict[key] for key in point_keys] # map cell Points to a list
                     cell = self._CF(kind.type, cell_index, points) # create the Cell child object
-                    cell.calculate_initial_amount(self._init_loc)
+                    cell.calculate_initial_amount(self._cfg.startPoint)
                     
                     # append cells within the fishing grounds
                     x1, y1 = cell.centerpoint
-                    (_,x2), (_,y2) = self._aoi
+                    (_,x2), (_,y2) = self._cfg.borders
                     if (x1 <= x2) and (y1 <= y2):
-                        self._aoi_cells.append(cell)
+                        self._aoiCells.append(cell)
         
                     self._cells[cell_index] = cell # map cell to Mesh
 
@@ -100,7 +104,6 @@ class Meshgrid:
             if cell.area: # only triangle cells have area
                 cells.append([int(point.index) for point in cell])
                 amount.append(cell.amount)
-        
         return x, y, cells, amount   
 
     def save_current_state(self, filename):
@@ -108,9 +111,10 @@ class Meshgrid:
         if not path.exists():
             path.mkdir(parents=True)
         file_path = path / filename
+
         with open(file_path, 'w') as file:
-            #file.write(self.curent_timestep, self.delta_t)
-            file.write('INCLUDE SETTINGS OR CONFIGURATION?\n')
+            presets = {key:value for key,value in self._cfg}
+            file.write(str(presets))
             for cell in self._cells.values():
                 file.write(str(cell) + '\n')
 
@@ -123,7 +127,7 @@ class Meshgrid:
                 self._cells[int(i)].amount = float(amount)
 
     def calc_total_amount(self):
-        self._total_amount = sum([cell.amount for cell in self._aoi_cells])
+        self._total_amount = sum([cell.amount for cell in self._aoiCells])
     
     def step(self, deltatime:float):
         for cell in self:
