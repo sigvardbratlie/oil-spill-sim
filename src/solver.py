@@ -57,7 +57,7 @@ class Solver:
     def _cleanup(self):
         self._set_output_folder('tmp')
 
-        self._logger and self.logger.info(
+        self._logger and self._logger.info(
             f'running removal of {self._folder}'
             )
         
