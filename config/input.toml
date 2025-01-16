@@ -1,10 +1,10 @@
-# default configuration
+# input.toml
 [settings]
 tStart = 0 # if value is provided, load_file must be provided
 nSteps = 100
 tEnd = 0.7
 
-[geometry]  # REQUIRED
+[geometry]
 meshName = 'bay.msh'
 start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
 borders = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
