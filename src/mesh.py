@@ -37,6 +37,9 @@ class Meshgrid:
     
     @property
     def total_amount(self):
+        '''
+        returns total amount within area of interest
+        '''
         return self._total_amount
     
     def __call__(self, index: int):
