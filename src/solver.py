@@ -1,74 +1,55 @@
+'''
+Module to handle solving of a simulation
+'''
 from .mesh import Meshgrid
-from .helperfunctions import deltatime, linspace
+from .helperfunctions import linspace
+from .logger import Logger
 
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import matplotlib.tri as tri
+from matplotlib.patches import Rectangle
 import cv2
+import config
 
 
 class Solver:
-    def __init__(self, cfg:dict, logger=None):
+    '''
+    Class Solver
+        params:
+            cfg: config.Presets
+            logger: Logger, default None
+
+        methods:
+            plot(x2:arrayLike, y2:arrayLike):
+                plots the current state of
+                the meshgrid, and a lineplot
+                from the x2, y2 parameters.
+            returns a plt.Figure()
+
+            solve()
+                iterates over the timeline given
+                in config file, and recalculate
+                meshgrid state at each iteration
+                creates a plot
+    '''
+    def __init__(self, cfg:config.Presets, logger:Logger=None):
         # get logger
         self._logger = logger
+        self._cfg = cfg
+        self._logger and self._logger.debug(
+            f'Logger and Configuration set for Solver object'
+            )
         
         # init methods
-        self._set_configuration(cfg)
-        self._check_config()
-        self._logger and self._logger.info(f'Configuration set for Solver object')
         
         # attributes
-        self._mesh = Meshgrid(cfg, self._logger)
+        self._mesh = Meshgrid(self._cfg, self._logger)
         self._logger and self._logger.info(f'Solver successfully instantiated')
-    
-    def _set_configuration(self, cfg:dict):
-        # SETTINGS setup
-        self._start_time = cfg.get('settings', {}).get('tStart', 0) #
-        self._steps = cfg.get('settings', {}).get('nSteps', 50) #
-        self._endtime = cfg.get('settings', {}).get('tEnd', 0) #
-        
-        self._dt = deltatime(
-            self._start_time, self._endtime, self._steps
-        )
-        self._logger and self._logger.debug(f'delta time computed to {self._dt}')
-        
-        # GEOMETRY passed to Meshgrid()
-
-        # IO setup
-        self._fps = cfg.get('IO', {}).get('writeFrequecy', 0)
-        self._save_state = cfg.get('IO', {}).get('save', False)
-        
-        self._logger and self._logger.info(f'Save state = {self._save_state}')
-        
-        self._load_file = cfg.get('IO', {}).get('restartFile', False)
-        self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
-        
-        # custom
-        self._fn = cfg.get('name') # get the filepath for TOML
-        self._prefix = cfg['name'].split('.')[0]
-          
-    def _check_config(self):
-        if self._dt > 0.02:
-            self._logger and self._logger.warning(
-                f'DeltaT should be lower than 0.02, '\
-                    f'but is {self._dt}. '\
-                        'increase step size in TOML.')
-            
-        if self._start_time and not self._load_file:
-            self._logger and self._logger.critical(
-                f'Inconsitancy in TOML config {self._fn}. '\
-                    'If start time is provided a file to load'\
-                        'must be provided.')
-            exit()
-
-        if self._start_time > self._endtime:
-            self._logger and self._logger.critical(
-                'Inconsistant TOML file; Starttime can not be larger than endtime')
-            exit()
 
     def _set_output_folder(self, pathname:str):
-        path = Path.cwd() / pathname / self._prefix
+        path = Path.cwd() / pathname / self._cfg.tomlName
         if not path.exists():
             path.mkdir(parents=True)
         self._folder = path
@@ -76,13 +57,18 @@ class Solver:
     
     def _cleanup(self):
         self._set_output_folder('tmp')
+
+        self._logger and self._logger.info(
+            f'running removal of {self._folder}'
+            )
+        
         for f in self._folder.glob('**/*.png'):
             f.unlink()
         parent = self._folder.parent
         self._folder.rmdir()
         parent.rmdir()
 
-    def _blit(self, x2, y2):
+    def plot(self, x2, y2):
         fig, ax = plt.subplots(1, 2, figsize=(12, 4))
         x, y, cells, amounts = self._mesh.get_plot_data()
         
@@ -91,17 +77,29 @@ class Solver:
         tri_collection = tri.Triangulation(x, y, cells)
         tpc = ax[0].tripcolor(
             tri_collection, facecolors=amounts,
-            cmap=self._cmap, vmin=0, vmax=1)
-        ax[0].set_title(f't={self._endtime}, dt={self._dt}')
+            cmap=self._cfg.cmap, vmin=0, vmax=1)
+        ax[0].set_title(f't={self._cfg.tEnd}, dt={self._cfg.dt}')
 
         ax[0].annotate('Amount within AoI:', (0.1, 0.95))
         ax[0].annotate(f'{self._mesh.total_amount:.3f}',
                        (0.1, 0.9))
         
+        (x_min, x_max), (y_min, y_max) = self._cfg.borders
+        
+        rect = Rectangle((x_min, y_min),
+                         width=(x_max - x_min),
+                         height=(y_max - y_min),
+                         facecolor='none',
+                         linewidth=2,
+                         edgecolor='r'
+                         )
+        
+        ax[0].add_patch(rect)
+        
         # create amount over time plot
         ax[1].clear()
         ax[1].plot(x2, y2)
-        ax[1].set_ylim(bottom=0, top=35)
+        ax[1].set_ylim(bottom=0, top=100)
         ax[1].set_xlabel('Deltatime')
         ax[1].set_ylabel('Total amount in AoI')
         ax[1].set_title('Amount in AoI, over time')
@@ -109,61 +107,61 @@ class Solver:
         fig.colorbar(tpc, ax=ax[0])
         return fig
     
-    def _solve(self):
-        x2 = linspace(self._start_time, self._endtime, self._steps)
+    def solve(self):
+        x2 = linspace(self._cfg.tStart, self._cfg.tEnd, self._cfg.nSteps)
         y2 = []
-
+        
         for _ in x2:
             y2.append(self._mesh.total_amount)
-            self._mesh.step(self._dt)
+            self._mesh.step(self._cfg.dt)
         
         # create output paths
         self._set_output_folder('output')
-        self._fn = self._folder / f'{self._prefix}.png'
+        fn = self._folder / f'{self._cfg.tomlName}.png'
 
-        fig = self._blit(x2, y2)
-        fig.savefig(self._fn)
+        fig = self.plot(x2, y2)
+        fig.savefig(fn)
 
-    def _animate(self):
+    def animate(self):
         # set video file name
-        video_path = self._set_output_folder('output') / f'{self._prefix}.mp4'
+        video_path = self._set_output_folder('output') / f'{self._cfg.tomlName}.mp4'
         
         # create videoWriter and define Codec
         width, height, layers = 1200, 400, 3
         fourcc = cv2.VideoWriter_fourcc(*'avc1')
-        video = cv2.VideoWriter(video_path, fourcc, self._fps, (width, height))
+        video = cv2.VideoWriter(video_path, fourcc, self._cfg.wF, (width, height))
 
         # set temp output folder
         self._set_output_folder('tmp')
 
 
-        x2 = linspace(self._start_time, self._endtime, self._steps)
+        x2 = linspace(self._cfg.tStart, self._cfg.tEnd, self._cfg.nSteps)
         y2 = [0] * len(x2)
 
         
         for i, _ in enumerate(x2):
-            fn = self._folder / f'{self._prefix}_{i}.png'
+            fn = self._folder / f'{self._cfg.tomlName}_{i}.png'
             
             y2[i] = self._mesh.total_amount
             
-            fig = self._blit(x2, y2)
+            fig = self.plot(x2, y2)
             fig.savefig(fn)
             plt.close()
 
             video.write(cv2.imread(fn))
 
-            self._mesh.step(self._dt)
+            self._mesh.step(self._cfg.dt)
         
         cv2.destroyAllWindows()
         video.release()
 
         self._cleanup()
 
-    def _save_mesh(self):
-        self._mesh.save_current_state(self._prefix + '.txt')
+    def save_mesh(self):
+        self._mesh.save_current_state(self._cfg.tomlName + '.txt')
 
-    def _load_state(self):
-        path = Path().cwd() / 'saved_states' / self._load_file
+    def load_state(self):
+        path = Path().cwd() / 'saved_states' / self._cfg.restartFile
         if path.exists() and path.is_file():
             self._mesh.load_state(path)
         else:
@@ -173,12 +171,12 @@ class Solver:
     
     def run(self, save=False):
         # load mesh state from file
-        self._load_file and self._load_state()
+        self._cfg.restartFile and self.load_state()
 
         # animate or plot
-        self._fps and self._animate()
-        self._fps or self._solve()
+        self._cfg.wF and self.animate()
+        self._cfg.wF or self.solve()
         
         # save state to .txt
-        self._save_state | save and self._save_mesh()
+        self._cfg.save | save and self.save_mesh()
         

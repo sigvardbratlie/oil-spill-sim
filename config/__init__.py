@@ -7,6 +7,138 @@ except ModuleNotFoundError:
 
 from pathlib import Path
 
+class Presets:
+    '''
+    Class to represent all configurations
+    Default values are provided.
+
+    Instantiation will check for inconsistancies.
+    Raises ImportError
+    '''
+    def __init__(self, cfg:dict):
+         # SETTINGS
+        self._tStart = cfg.get('settings', {}).get('tStart', 0) #
+        self._nSteps= cfg.get('settings', {}).get('nSteps', 50) #
+        self._tEnd = cfg.get('settings', {}).get('tEnd', 0) #
+        
+        self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
+        
+        # GEOMETRY
+        self._geometry = cfg.get('geometry', {})
+        self._meshName = cfg.get('geometry', {}).get('meshName', 'bay.msh')
+        self._startPoint = cfg.get('geometry', {}).get('start_point', [0.35, 0.45])
+        self._borders = cfg.get('geometry', {}).get('borders', [[0.0, 0.45], [0.0, 0.2]])
+
+        # IO setup
+        self._writeFrequency = cfg.get('IO', {}).get('writeFrequecy', 0)
+        self._save = cfg.get('IO', {}).get('save', False)
+        self._logName = cfg.get('IO', {}).get('logName', 'logfile.log')
+        self._restartFile = cfg.get('IO', {}).get('restartFile', False)
+        self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
+        
+        # custom
+        self._tomlPath = cfg.get('path') # get the filepath for TOML
+        self._tomlName = self._tomlPath.split('.')[0]
+
+        # check for inconsistancies
+        self._inconsistancyCheck()
+
+    def _inconsistancyCheck(self):
+        if '.log' not in self.logName:
+            self._logName = self.logName.split('.')[0] + '.log'
+
+        if self._dt > 0.02:
+            raise ImportError(
+                f'DeltaT should be lower than 0.02, '\
+                    f'but is {self._dt}. '\
+                        f'increase step size in {self.tomlPath}.')
+            
+        if self._tStart and not self._restartFile:
+            raise ImportError(
+                f'Inconsitancy in TOML config {self._fn}.\n'\
+                    'If tStart > 0, a file to load '\
+                        'must be provided with: restartFile = Path')
+
+        if self._tStart > self._tEnd:
+            raise ImportError(
+                f'Inconsistant TOML file {self.tomlPath}\n'\
+                    f'tStart can not be larger than tEnd')
+
+    def __str__(self):
+        return f'Config,{self._tomlName}'
+    
+    def __repr__(self):
+        return self.__str__()
+    
+    def __iter__(self):
+        attr = {a: eval(f'self.{a}') 
+                for a in dir(self) if '_' not in a}
+        
+        return iter(attr.items())
+
+    # settings
+    @property
+    def tStart(self):
+        return self._tStart
+        
+    @property
+    def nSteps(self):
+        return self._nSteps
+    
+    @property
+    def tEnd(self):
+        return self._tEnd
+    
+    @property
+    def dt(self):
+        return self._dt
+    
+    # Geometry
+    @property
+    def meshName(self):
+        return self._meshName
+    
+    @property
+    def startPoint(self):
+        return self._startPoint
+    
+    @property
+    def borders(self):
+        return self._borders
+    
+    @property
+    def geometry(self):
+        return self._geometry
+
+    # IO
+    @property
+    def wF(self):
+        return self._writeFrequency
+    
+    @property
+    def save(self):
+        return self._save
+    
+    @property
+    def restartFile(self):
+        return self._restartFile
+    
+    @property
+    def cmap(self):
+        return self._cmap
+    
+    @property
+    def logName(self):
+        return self._logName
+    
+    @property
+    def tomlPath(self):
+        return self._tomlPath
+    
+    @property
+    def tomlName(self):
+        return self._tomlName
+    
 
 class Cfg:
     def __init__(self):
@@ -16,15 +148,17 @@ class Cfg:
     def load_tomls(self):
         for path in sorted(self._paths):
             with path.open(mode='rb') as fp:
-                value = tomllib.load(fp)
-                self._configs.append(value)
-                self._configs[-1]['name'] = path.name
+                cfg = tomllib.load(fp)
+                cfg['path'] = path.name
+
+                self._configs.append(Presets(cfg))
 
     def __iter__(self):
         return iter(self._configs)
 
 
 class All(Cfg):
+    '''Container for all TOML configurations within root tree'''
     def __init__(self):
         super().__init__()
         
@@ -37,6 +171,7 @@ class All(Cfg):
 
 
 class InFolder(Cfg):
+    '''Container for all TOML configurations in specified folder'''
     def __init__(self, folderpath):
         super().__init__()
         
@@ -57,6 +192,7 @@ class InFolder(Cfg):
 
 
 class File(Cfg):
+    '''Container for configuration in specified TOML file'''
     def __init__(self, filepath):
         super().__init__()
         path = Path.cwd() / filepath
@@ -65,8 +201,9 @@ class File(Cfg):
             self._paths = [path]
         else:
             raise FileNotFoundError(
-                f'The required file "{filepath}" does exist in directory {path.parent}'
+                f'The required file "{filepath}" does not exist in directory {path.parent}'
             )
         
         self.load_tomls()
+
 

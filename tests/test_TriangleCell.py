@@ -5,12 +5,16 @@ import tomllib
 from pathlib import Path
 from src.mesh import Meshgrid
 from src.logger import Logger
+import config
 
 @pytest.fixture(scope='module')
 def test_state():
-    path = Path(".") / 'config/input.toml'
+    filepath = 'input'
+    path = Path(".") / 'config' / (filepath + '.toml')
     with path.open(mode='rb') as fp:
         cfg = tomllib.load(fp)
+    cfg['path'] = filepath
+    cfg = config.Presets(cfg)
     msh = Meshgrid(cfg,Logger("test_tri",'test.log'))
     return msh._cells[452]
 

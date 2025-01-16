@@ -37,36 +37,30 @@ class Main:
         
         self._args = parser.parse_args()
 
+
     def _get_configs(self):
         if self._args.find_all:
             self._configs = [cfg for cfg in config.All()]
         
         elif self._args.folder:
             folder = self._args.folder[0]
-            self._configs = [cfg for cfg in config.Folder(folder)]
+            self._configs = [cfg for cfg in config.InFolder(folder)]
 
         else:
             filename = self._args.config_file[0]
             self._configs = [cfg for cfg in config.File(filename)]
 
-    def _get_logger_names(self, cfg:dict):
-        filename = cfg.get('logName',
-                        cfg.get('name').replace('.toml', '.log'))
-        loggername = cfg.get('name')
-        
-        if '.log' not in filename:
-            filename = filename + '.log'
-
-        return loggername, filename
 
     def run(self):
         self._get_configs()
         
         for cfg in self._configs:
             # setup logger
-            logname, filename = self._get_logger_names(cfg)
-            logger = Logger(logname, filename)
-            logger.warning(f'Running {cfg['name']}')
+            logger = Logger(cfg.tomlName, cfg.logName)
+            logger.warning(f'Running configuration in {cfg.tomlPath}')
+            
+            for key,value in cfg:
+                logger.info(f'{key} is set to {value}')
 
             # run solver
             Solver(cfg, logger).run(self._args.save)
