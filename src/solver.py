@@ -9,6 +9,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import matplotlib.tri as tri
+from matplotlib.patches import Rectangle
 import cv2
 import config
 
@@ -83,10 +84,22 @@ class Solver:
         ax[0].annotate(f'{self._mesh.total_amount:.3f}',
                        (0.1, 0.9))
         
+        (x_min, x_max), (y_min, y_max) = self._cfg.borders
+        
+        rect = Rectangle((x_min, y_min),
+                         width=(x_max - x_min),
+                         height=(y_max - y_min),
+                         facecolor='none',
+                         linewidth=2,
+                         edgecolor='r'
+                         )
+        
+        ax[0].add_patch(rect)
+        
         # create amount over time plot
         ax[1].clear()
         ax[1].plot(x2, y2)
-        ax[1].set_ylim(bottom=0, top=35)
+        ax[1].set_ylim(bottom=0, top=100)
         ax[1].set_xlabel('Deltatime')
         ax[1].set_ylabel('Total amount in AoI')
         ax[1].set_title('Amount in AoI, over time')
