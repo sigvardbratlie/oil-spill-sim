@@ -27,7 +27,7 @@ class Main:
         # or a specific file path is provided
         # the program should default to read 'input.toml'
         group.add_argument('-c', '--config_file', nargs=1,
-                           default=['config/input.toml'],
+                           default=['examples/input.toml'],
                            help='Runs specified .toml configuration')
         
         # option to save state after run()
