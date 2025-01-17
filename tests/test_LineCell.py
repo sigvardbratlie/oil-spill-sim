@@ -2,8 +2,7 @@ import sys
 sys.path.append("..")
 import pytest
 from src.mesh import Meshgrid
-from src.meshObjects import LineCell,Point
-from config import Presets
+from src.config import Presets
 import tomllib
 import numpy as np
 from pathlib import Path
@@ -12,7 +11,7 @@ from pathlib import Path
 @pytest.fixture
 def test_linecell_sample():
     filename = 'input'
-    path = Path(".") / 'config' /(filename + '.toml')
+    path = Path(".") / 'examples' /(filename + '.toml')
     with path.open(mode='rb') as fp:
         cfg = tomllib.load(fp)
     cfg['path'] = filename
