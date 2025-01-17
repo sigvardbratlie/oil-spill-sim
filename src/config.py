@@ -163,7 +163,9 @@ class Cfg:
 
 
 class All(Cfg):
-    '''Container for all TOML configurations within root tree'''
+    '''Container for all TOML configurations within root tree
+    Searches recursively within root tree.
+    Raises ImportError if no .toml files are found'''
     def __init__(self):
         super().__init__()
         
@@ -179,7 +181,10 @@ class All(Cfg):
 
 
 class InFolder(Cfg):
-    '''Container for all TOML configurations in specified folder'''
+    '''Container for all TOML configurations in specified folder
+    Param: folderpaht
+    Searches for all .toml files within given folder
+    Raises ImportError if no files are found'''
     def __init__(self, folderpath):
         super().__init__()
         
@@ -196,7 +201,10 @@ class InFolder(Cfg):
 
 
 class File(Cfg):
-    '''Container for configuration in specified TOML file'''
+    '''Container for configuration in specified TOML file
+    Param: filepath
+    Loads .toml file given in filepath
+    Raises ImportError if not found'''
     def __init__(self, filepath):
         super().__init__()
         path = Path.cwd() / filepath
