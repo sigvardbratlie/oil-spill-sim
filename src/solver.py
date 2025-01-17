@@ -115,6 +115,10 @@ class Solver:
             y2.append(self._mesh.total_amount)
             self._mesh.step(self._cfg.dt)
         
+        self._logger and self._logger.info(
+            f'Amount within {self._cfg.borders} at t={self._cfg.tEnd} is {self._mesh.total_amount}'
+        )
+
         # create output paths
         self._set_output_folder('output')
         fn = self._folder / f'{self._cfg.tomlName}.png'
@@ -152,6 +156,9 @@ class Solver:
 
             self._mesh.step(self._cfg.dt)
         
+        self._logger and self._logger.info(
+            f'Amount within {self._cfg.borders} at t={self._cfg.tEnd} is {self._mesh.total_amount}'
+        )
         cv2.destroyAllWindows()
         video.release()
 
