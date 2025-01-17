@@ -1,6 +1,6 @@
 #!.venv/bin/python
 import argparse
-import config
+from src.config import All, InFolder, File
 from src.solver import Solver
 from src.logger import Logger
 
@@ -40,15 +40,15 @@ class Main:
 
     def _get_configs(self):
         if self._args.find_all:
-            self._configs = [cfg for cfg in config.All()]
+            self._configs = [cfg for cfg in All()]
         
         elif self._args.folder:
             folder = self._args.folder[0]
-            self._configs = [cfg for cfg in config.InFolder(folder)]
+            self._configs = [cfg for cfg in InFolder(folder)]
 
         else:
             filename = self._args.config_file[0]
-            self._configs = [cfg for cfg in config.File(filename)]
+            self._configs = [cfg for cfg in File(filename)]
 
 
     def run(self):

@@ -4,6 +4,7 @@ Module to handle solving of a simulation
 from .mesh import Meshgrid
 from .helperfunctions import linspace
 from .logger import Logger
+from .config import Presets
 
 from pathlib import Path
 
@@ -11,14 +12,13 @@ import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 from matplotlib.patches import Rectangle
 import cv2
-import config
 
 
 class Solver:
     '''
     Class Solver
         params:
-            cfg: config.Presets
+            cfg: Presets
             logger: Logger, default None
 
         methods:
@@ -34,7 +34,7 @@ class Solver:
                 meshgrid state at each iteration
                 creates a plot
     '''
-    def __init__(self, cfg:config.Presets, logger:Logger=None):
+    def __init__(self, cfg:Presets, logger:Logger=None):
         # get logger
         self._logger = logger
         self._cfg = cfg

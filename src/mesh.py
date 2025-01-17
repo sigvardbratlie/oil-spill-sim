@@ -2,20 +2,21 @@
 Module with classes needed to represent a mesh grid.
 '''
 import meshio
-from .meshObjects import Point, CellFactory
-from pathlib import Path
 import numpy as np
-import config
+from pathlib import Path
+
+from .config import Presets
+from .meshObjects import Point, CellFactory
 
 # Container class to represent Mesh grid
 class Meshgrid:
     '''
     Container class to represent Mesh grid
     Params:
-        cfg: config.Presets object
+        cfg: Presets object
         logger: logger object | None
     '''
-    def __init__(self, cfg:config.Presets, logger=None):
+    def __init__(self, cfg:Presets, logger=None):
         self._logger = logger
         self._cfg = cfg
         
