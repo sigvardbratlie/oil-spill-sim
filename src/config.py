@@ -152,6 +152,11 @@ class Cfg:
                 cfg['path'] = path.name
 
                 self._configs.append(Presets(cfg))
+    
+    def not_found(self):
+        raise FileNotFoundError(
+            'No TOML files in specified folder'
+        )
 
     def __iter__(self):
         return iter(self._configs)
@@ -167,7 +172,10 @@ class All(Cfg):
             if r'/.' not in str(path)
             ]
         
+        self._paths or self.not_found()
+        
         self.load_tomls()
+
 
 
 class InFolder(Cfg):
@@ -185,10 +193,6 @@ class InFolder(Cfg):
 
         self.load_tomls()
         
-    def not_found(self):
-        raise FileNotFoundError(
-            'No TOML files in specified folder'
-        )
 
 
 class File(Cfg):
@@ -204,6 +208,8 @@ class File(Cfg):
                 f'The required file "{filepath}" does not exist in directory {path.parent}'
             )
         
+        self._paths or self.not_found()
+
         self.load_tomls()
 
 
