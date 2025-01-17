@@ -1,7 +1,5 @@
 import re
 from pathlib import Path
-import os
-import pytest
 
 def test_protected_attr():
     found = []
