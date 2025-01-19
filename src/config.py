@@ -17,9 +17,9 @@ class Presets:
     '''
     def __init__(self, cfg:dict):
          # SETTINGS
-        self._tStart = cfg.get('settings', {}).get('tStart', 0) #
+        self._tStart = cfg.get('settings', {}).get('tStart', 0.0)#
         self._nSteps= cfg.get('settings', {}).get('nSteps', 50) #
-        self._tEnd = cfg.get('settings', {}).get('tEnd', 0) #
+        self._tEnd = cfg.get('settings', {}).get('tEnd', 0.0) #
         
         self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
         
