@@ -55,7 +55,7 @@ class Presets:
             
         if self._tStart and not self._restartFile:
             raise ImportError(
-                f'Inconsitancy in TOML config {self._fn}.\n'\
+                f'Inconsitancy in TOML config {self._tomlName}.\n'\
                     'If tStart > 0, a file to load '\
                         'must be provided with: restartFile = Path')
 
