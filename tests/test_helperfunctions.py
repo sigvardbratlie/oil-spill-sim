@@ -16,7 +16,7 @@ def test_flowfunction(x,y,exp):
 @pytest.mark.parametrize('p1,p2,p3,exp', [
                         ((0, 0), (1, 0), (1, 1), 0.5),
                         ((0, 0), (0, 0), (0, 0), 0.0),
-                        ((0, 0), (-1, 0), (-1, -1), 0.5),
+                        ((0, 0), (-1, 0), (-1, 1), 0.5),
                          ])
 def test_triangle_area(p1,p2,p3,exp):
     res = calc_triangle_area([p1,p2,p3])
