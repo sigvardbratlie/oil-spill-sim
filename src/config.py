@@ -1,10 +1,4 @@
-# handle earlier python versions
-try:
-    import tomllib
-except ModuleNotFoundError:
-    # import tomli as tomllib
-    pass
-
+import tomllib
 from pathlib import Path
 
 class Presets:
@@ -71,6 +65,7 @@ class Presets:
         return self.__str__()
     
     def __iter__(self):
+        '''method to iterate over self, returning only the properties'''
         attr = {a: eval(f'self.{a}') 
                 for a in dir(self) if '_' not in a}
         
