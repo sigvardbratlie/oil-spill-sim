@@ -23,7 +23,7 @@ class Presets:
         self._borders = cfg.get('geometry', {}).get('borders', [[0.0, 0.45], [0.0, 0.2]])
 
         # IO setup
-        self._writeFrequency = cfg.get('IO', {}).get('writeFrequecy', 'find this error')
+        self._writeFrequency = cfg.get('IO', {}).get('writeFrequecy', 0)
         self._save = cfg.get('IO', {}).get('save', False)
         self._logName = cfg.get('IO', {}).get('logName', 'logfile.log')
         self._restartFile = cfg.get('IO', {}).get('restartFile', False)
