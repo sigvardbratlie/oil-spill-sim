@@ -31,8 +31,9 @@ class Presets:
         self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
         
         # custom
-        self._tomlPath = cfg.get('path') # get the filepath for TOML
+        self._tomlPath = cfg.get('path', 'DEMONSTRATION.toml') # get the filepath for TOML
         self._tomlName = self._tomlPath.split('.')[0]
+        self._demo = cfg.get('demo', False)
 
         # check for inconsistancies
         self._inconsistancyCheck()
@@ -40,12 +41,6 @@ class Presets:
     def _inconsistancyCheck(self):
         if '.log' not in self.logName:
             self._logName = self.logName.split('.')[0] + '.log'
-
-        if self._dt > 0.02:
-            raise ImportError(
-                f'DeltaT should be lower than 0.02, '\
-                    f'but is {self._dt}. '\
-                        f'increase step size in {self.tomlPath}.')
             
         if self._tStart and not self._restartFile:
             raise ImportError(
@@ -134,6 +129,10 @@ class Presets:
     def tomlName(self):
         return self._tomlName
     
+    @property
+    def demo(self):
+        return self._demo
+    
 
 class Cfg:
     def __init__(self):
@@ -202,17 +201,25 @@ class File(Cfg):
     Raises ImportError if not found'''
     def __init__(self, filepath):
         super().__init__()
+
+        self.check_file(filepath)
+
+    def check_file(self, filepath):
         path = Path.cwd() / filepath
         
+        # .toml file is found
         if path.is_file():
             self._paths = [path]
+            self.load_tomls()
+        
+        # no default file (input.toml) in root:
+        elif filepath == 'input.toml':
+            self._configs = [Presets({'demo': True})]
+            return
+
+        # request file does not exist
         else:
             raise FileNotFoundError(
-                f'The required file "{filepath}" does not exist in directory {path.parent}'
+                f'The requested file "{path.name}" does not exist in directory {path.parent}'
             )
-        
-        self._paths or self.not_found()
-
-        self.load_tomls()
-
 

@@ -103,7 +103,8 @@ class Solver:
         ax[1].set_xlabel('Deltatime')
         ax[1].set_ylabel('Total amount in AoI')
         ax[1].set_title('Amount in AoI, over time')
-
+        
+        fig.suptitle(f'Solution for {self._cfg.tomlPath}')
         fig.colorbar(tpc, ax=ax[0])
         return fig
     

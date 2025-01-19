@@ -1,6 +1,6 @@
 #!.venv/bin/python
 import argparse
-from src.config import All, InFolder, File
+from src.config import All, InFolder, File, Presets
 from src.solver import Solver
 from src.logger import Logger
 
@@ -27,7 +27,7 @@ class Main:
         # or a specific file path is provided
         # the program should default to read 'input.toml'
         group.add_argument('-c', '--config_file', nargs=1,
-                           default=['examples/input.toml'],
+                           default=['input.toml'],
                            help='Runs specified .toml configuration')
         
         # option to save state after run()
@@ -50,15 +50,18 @@ class Main:
             filename = self._args.config_file[0]
             self._configs = [cfg for cfg in File(filename)]
 
-
-    def run(self):
-        self._get_configs()
+    def check_settings(self, logger:Logger, cfg:Presets):
+        cfg.demo and logger.warning('No configuration file set. Reverting to demo settings')
+        (cfg.dt > 0.01) and logger.critical('dt > 0.01 -> Solver irregularities will occur')
         
+    def run(self):
         for cfg in self._configs:
             # setup logger
             logger = Logger(cfg.tomlName, cfg.logName)
             logger.warning(f'Running configuration in {cfg.tomlPath}')
             
+            self.check_settings(logger, cfg)
+
             for key,value in cfg:
                 logger.info(f'{key} is set to {value}')
 
@@ -66,8 +69,8 @@ class Main:
             Solver(cfg, logger).run(self._args.save)
             
             # clean up
-            logger.warning('Program Successfully Executed')
-            del(logger)
+            logger.warning('Solution Successfully Executed')
+
 
 
 if __name__ == '__main__':
