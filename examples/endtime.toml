@@ -1,0 +1,17 @@
+# intermediate.toml
+[settings]
+tStart = 0 # if value is provided, load_file must be provided
+nSteps = 1200
+tEnd = 1.2
+
+[geometry]
+meshName = 'bay.msh'
+start_point = [0.35, 0.45]  # [FLOAT, FLOAT]
+borders = [[0.0, 0.45], [0.0, 0.2]]  # [ [FLOAT, FLOAT], [FLOAT, FLOAT]]
+
+[IO]
+logName = 'endtime.toml'
+writeFrequecy = 0 # if no value provided, no video is produced. Only a single plot
+save = false
+# restartFile = 'input.txt' # must be provided if animate.start_time > 0.0
+cmap = 'viridis' # recommended: plasma for gif and viridis for png
