@@ -15,7 +15,6 @@ class Presets:
         self._nSteps= cfg.get('settings', {}).get('nSteps', 50) #
         self._tEnd = cfg.get('settings', {}).get('tEnd', 0.0) #
         
-        self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
         
         # GEOMETRY
         self._geometry = cfg.get('geometry', {})
@@ -24,7 +23,7 @@ class Presets:
         self._borders = cfg.get('geometry', {}).get('borders', [[0.0, 0.45], [0.0, 0.2]])
 
         # IO setup
-        self._writeFrequency = cfg.get('IO', {}).get('writeFrequecy', 0)
+        self._writeFrequency = cfg.get('IO', {}).get('writeFrequecy', 'find this error')
         self._save = cfg.get('IO', {}).get('save', False)
         self._logName = cfg.get('IO', {}).get('logName', 'logfile.log')
         self._restartFile = cfg.get('IO', {}).get('restartFile', False)
@@ -37,6 +36,9 @@ class Presets:
 
         # check for inconsistancies
         self._inconsistancyCheck()
+        self._check_inputs()
+
+        self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
 
     def _inconsistancyCheck(self):
         if '.log' not in self.logName:
@@ -52,6 +54,45 @@ class Presets:
             raise ImportError(
                 f'Inconsistant TOML file {self.tomlPath}\n'\
                     f'tStart can not be larger than tEnd')
+
+            
+    def _assert_value(self, value, *types):
+        er = f'Incorrect type in user set configuration.\n' \
+                f'type(<{value}>) not in {types}'
+        assert type(value) in types, er
+
+    def _check_inputs(self):
+        # settings
+        self._assert_value(self._tStart, float, int)
+        self._assert_value(self._tEnd, float, int)
+        self._assert_value(self._nSteps, int)
+        
+        # geometry
+        self._assert_value(self._meshName, str)
+        self._assert_value(self._startPoint, list)
+        for elem in self._startPoint:
+            self._assert_value(elem, float, int)
+        
+        self._assert_value(self.borders, list)
+        for x in self.borders:
+            self._assert_value(x, list)
+            for elem in x:
+                self._assert_value(elem, float, int)
+        
+        # IO
+        self._assert_value(self._writeFrequency, int)
+        self._assert_value(self._save, bool)
+        self._assert_value(self._logName, str)
+        if self.restartFile:
+            self._assert_value(self._restartFile, str)
+        self._assert_value(self._cmap, str)
+        
+        
+        # custom
+        self._assert_value(self._tomlName, str)
+        self._assert_value(self._tomlPath, str)
+        self._assert_value(self._demo, bool)
+        
 
     def __str__(self):
         return f'Config,{self._tomlName}'
