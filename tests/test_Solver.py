@@ -44,7 +44,7 @@ def test_constructor_cfg(test_state):
 def test_set_output_folder(test_state):
     '''Test if the output folder is created correctly'''
     abs_path = Path.cwd()
-    path = os.path.join(abs_path,'output','input')
+    path = os.path.join(abs_path,'output','video1')
     assert Path(path) == Path((test_state._set_output_folder("output"))), "The output folder doesn't not correctly created"
 
 @pytest.fixture()
@@ -60,30 +60,35 @@ def test_state_plot(test_state):
     return test_state.plot(x2, y2)
 
 def test_plot_instance(test_state_plot):
+    '''Test if the output of the plot is a figure instance'''
     fig = test_state_plot
     assert isinstance(fig, plt.Figure), "The result is not a Figure instance"
-    
 
 def test_plot_axes(test_state_plot):
+    '''Test if the number of axes is three'''
     fig = test_state_plot
     assert len(fig.axes) == 3, f"Expected 3 Axes, but got {len(fig.axes)}"
 
 def test_plot_axes0(test_state_plot):
+    '''Test if the first axes gets the triangle cell collections '''
     fig = test_state_plot
     ax0 = fig.axes[0]
     assert len(ax0.collections) > 0, "First subplot has no collections"
 
 def test_plot_axes1(test_state_plot):
+    '''Test if the second axes has the correct title '''
     fig = test_state_plot
     ax1 = fig.axes[1]
     assert ax1.title.get_text() == 'Amount in AoI, over time', "Second subplot title is incorrect"
 
 def test_plot_axes2(test_state_plot):
+    '''Test if the third axes is a colorbar '''
     fig = test_state_plot
     ax2 = fig.axes[2]
     assert ax2.get_label() == '<colorbar>', "Third Axes is not a colorbar"
 
 def test_solve(test_state):
+    '''Test if solve method has the correct output path'''
     test_state.solve()
     abs_path = Path.cwd()
     path = os.path.join(abs_path,'output','video1','video1.png')
@@ -91,26 +96,39 @@ def test_solve(test_state):
 
 
 def test_animation(test_state):
+    '''Test if animate method has the correct output path'''
     test_state.animate()
     abs_path = Path.cwd()
     path = os.path.join(abs_path,'output','video1','video1.mp4')
     assert Path(path).exists(), f"File {path} does not exist"
 
-
-def test_load_state(test_state):
-    test_state.load_state()
-    abs_path = Path.cwd()
-    path = os.path.join(abs_path,'saved_states','video1','video1.mp4')
-    assert Path(path).exists(), f"File {path} does not exist"
-
 def test_save_mesh(test_state):
+    '''Test if save_mesh method has the correct output path'''
     test_state.save_mesh()
     abs_path = Path.cwd()
     path = os.path.join(abs_path,'saved_states','video1.txt')
     assert Path(path).exists(), f"File {path} does not exist"
 
-# def ltest_load_state(self):
-#     abs_path = Path.cwd()
-#     path = os.path.join(abs_path,'saved_states','video1.txt')
-#     path.rmdir()
-#     test_state.load_state()
+@pytest.fixture()
+def test_state_load_state():
+    '''
+    Fixture for Solver class for testing the load_state functionality.
+    '''
+    tomlname = 'video2'
+    path = Path(".") / 'examples' / (tomlname + '.toml')
+    with path.open(mode='rb') as fp:
+        cfg = tomllib.load(fp)
+    cfg['path'] = tomlname
+    cfg = Presets(cfg)
+    return Solver(cfg)
+
+
+def test_load_state_raise_error(test_state_load_state):
+    '''Test if load_state method can raise the ImportError '''
+    abs_path = Path.cwd()
+    path = abs_path / 'saved_states' / 'video1.txt'
+    path.unlink()
+    with pytest.raises(ImportError, match="Filepath .* seems to be non-existing"):
+        test_state_load_state.load_state() 
+
+
