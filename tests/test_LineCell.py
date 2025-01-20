@@ -33,7 +33,7 @@ def test_static_attribute_value(test_linecell_sample):
     for attr,value in expected_attributes.items():
         assert getattr(test_linecell_sample, attr) == value , f"The linecell doesn't have the correct values for {attr} attribute"
 
-def test_dynamic_attribute_points_structor(test_linecell_sample):
+def test_dynamic_attribute_points_structure(test_linecell_sample):
     """
     Test if the point attributes of linecell are list structures
     """
