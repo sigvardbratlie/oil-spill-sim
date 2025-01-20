@@ -35,8 +35,8 @@ class Presets:
         self._demo = cfg.get('demo', False)
 
         # check for inconsistancies
-        self._inconsistancyCheck()
         self._check_inputs()
+        self._inconsistancyCheck()
 
         self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
 
@@ -54,6 +54,9 @@ class Presets:
             raise ImportError(
                 f'Inconsistant TOML file {self.tomlPath}\n'\
                     f'tStart can not be larger than tEnd')
+        
+        
+
 
             
     def _assert_value(self, value, *types):
