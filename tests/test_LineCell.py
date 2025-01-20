@@ -4,14 +4,12 @@ import pytest
 from src.mesh import Meshgrid
 from src.config import Presets
 import numpy as np
-from pathlib import Path
-from src.logger import Logger
 
 
 @pytest.fixture
 def test_linecell_sample():
     cfg = Presets({'demo' : True})
-    mesh = Meshgrid(cfg, Logger('test_Linecell','test_Linecell.log'))
+    mesh = Meshgrid(cfg)
     return mesh(1)
 
 def test_attribute_exist(test_linecell_sample):
