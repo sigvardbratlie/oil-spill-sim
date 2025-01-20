@@ -127,6 +127,7 @@ def test_save_current_state(test_state_video):
 def test_load_state(test_state_video):
     '''test that the program loades the saved_state file and updates the amounts'''
     prior_amount = test_state_video(452).amount
+    test_state_video.save_current_state('video1.txt')
     test_state_video.load_state('saved_states/video1.txt')
     post_amount = test_state_video(452).amount
-    assert prior_amount != post_amount, 'the amount of the value has not changed'
+    assert prior_amount != post_amount, 'Afer laoding the end state, the amount of the value has not changed'

@@ -3,20 +3,15 @@ sys.path.append("..")
 import pytest
 from src.mesh import Meshgrid
 from src.config import Presets
-import tomllib
 import numpy as np
 from pathlib import Path
+from src.logger import Logger
 
 
 @pytest.fixture
 def test_linecell_sample():
-    filename = 'input'
-    path = Path(".") / 'examples' /(filename + '.toml')
-    with path.open(mode='rb') as fp:
-        cfg = tomllib.load(fp)
-    cfg['path'] = filename
-    cfg = Presets(cfg)
-    mesh = Meshgrid(cfg)
+    cfg = Presets({'demo' : True})
+    mesh = Meshgrid(cfg, Logger('test_Linecell','test_Linecell.log'))
     return mesh(1)
 
 def test_attribute_exist(test_linecell_sample):
