@@ -22,7 +22,7 @@ def test_state(request):
     '''
     cfg = Presets({'demo' : True})
     cfg._startPoint = request.param
-    mesh = Meshgrid(cfg,Logger("test_meshgrid_demo",'test_meshgrid_demo.log'))
+    mesh = Meshgrid(cfg)
     return mesh
 
 def test_call_linecell(test_state):
@@ -115,7 +115,7 @@ def test_save_current_state(test_state):
 def test_load_state():
     '''test that the program loades the saved_state file and updates the amounts'''
     cfg = Presets({'demo' : True})
-    mesh = Meshgrid(cfg,Logger("test_meshgrid_demo",'test_meshgrid_demo.log'))
+    mesh = Meshgrid(cfg)
     test_cell = 352
     prior_amount = mesh(test_cell).amount
     mesh.load_state('saved_states/test.txt')
