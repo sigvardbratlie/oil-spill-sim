@@ -59,6 +59,28 @@ def test_fishing_inconsitancy_starttime(test_state_preset):
     with pytest.raises(ImportError):
         test_state_preset._inconsistancyCheck()
 
+def test_assert_values(test_state_preset):
+    with pytest.raises(AssertionError):
+        test_state_preset._assert_value(0.0,str)
+
+def test_check_inputs_startPoint(test_state_preset):
+    test_state_preset._startPoint = 0
+    with pytest.raises(AssertionError):
+        test_state_preset._check_inputs()
+
+def test_check_file_error():
+    with pytest.raises(FileNotFoundError):
+        File('non_existing')
+
+def test_check_file_error():
+    file = File('input.toml')
+    assert file._configs[0].tomlPath == 'DEMONSTRATION.toml' , 'check_file with input.toml does not assign default values from Preset'
+
+
+
+
+    
+
 
 
     
