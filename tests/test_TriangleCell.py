@@ -9,12 +9,12 @@ from src.config import Presets
 
 @pytest.fixture(scope='module')
 def test_state():
-    filepath = 'input'
-    path = Path(".") / 'examples' / (filepath + '.toml')
-    with path.open(mode='rb') as fp:
-        cfg = tomllib.load(fp)
-    cfg['path'] = filepath
-    cfg = Presets(cfg)
+    # filepath = 'video1'
+    # path = Path(".") / 'examples' / (filepath + '.toml')
+    # with path.open(mode='rb') as fp:
+    #     cfg = tomllib.load(fp)
+    # cfg['path'] = filepath
+    cfg = Presets({'demo' : True})
     msh = Meshgrid(cfg,Logger("test_tri",'test.log'))
     return msh._cells[452]
 

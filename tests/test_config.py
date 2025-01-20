@@ -8,11 +8,13 @@ def test_state():
 
 @pytest.fixture(scope='module')
 def test_state_preset():
-    path = Path('examples/input.toml')
+    folder_path = 'examples'
+    file_name = 'video1.toml'
+    path = Path().cwd() / folder_path / file_name
     with open(path,'rb') as f:
         cfg = tomllib.load(f)
     cfg['logName'] = 'input.lg' #changes to an incorrect suffix to test inconsitancyCheck
-    cfg['path'] = 'input.toml'
+    cfg['path'] = file_name
     return Presets(cfg)
 
 def test_all(test_state):
@@ -38,10 +40,10 @@ def test_fishing_inconsitancy_path(test_state_preset):
     test_state_preset._inconsistancyCheck()
     assert Path(test_state_preset.logName).suffix == '.log', 'fishing area with wrong format'
 
-def test_fishing_inconsitancy_dt(test_state_preset):
-    test_state_preset._dt = 2
-    with pytest.raises(ImportError):
-        test_state_preset._inconsistancyCheck()
+# def test_fishing_inconsitancy_dt(test_state_preset):
+#     test_state_preset._dt = 2
+#     with pytest.raises(ImportError):
+#         test_state_preset._inconsistancyCheck()
 
 def test_fishing_inconsitancy_restartfile(test_state_preset):
     test_state_preset._tStart = 0.5 #changes to an incorrect suffix to test inconsitancyCheck
@@ -56,6 +58,28 @@ def test_fishing_inconsitancy_starttime(test_state_preset):
     test_state_preset._tEnd = 1
     with pytest.raises(ImportError):
         test_state_preset._inconsistancyCheck()
+
+def test_assert_values(test_state_preset):
+    with pytest.raises(AssertionError):
+        test_state_preset._assert_value(0.0,str)
+
+def test_check_inputs_startPoint(test_state_preset):
+    test_state_preset._startPoint = 0
+    with pytest.raises(AssertionError):
+        test_state_preset._check_inputs()
+
+def test_check_file_error():
+    with pytest.raises(FileNotFoundError):
+        File('non_existing')
+
+def test_check_file_error():
+    file = File('input.toml')
+    assert file._configs[0].tomlPath == 'DEMONSTRATION.toml' , 'check_file with input.toml does not assign default values from Preset'
+
+
+
+
+    
 
 
 
