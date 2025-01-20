@@ -103,31 +103,21 @@ def test_total_amount(test_state):
     test_state.calc_total_amount()
     assert test_state.total_amount>=0, 'The total amount in the AOI is not calculated'
 
-@pytest.fixture
-def test_state_video():
-    '''
-    Fixture for Meshgrid to test the save_current_state and load_state functionality.
-    '''
-    filepath = 'video1'
-    path = Path(".") / 'examples' / (filepath + '.toml')
-    with path.open(mode='rb') as fp:
-        cfg = tomllib.load(fp)
-    cfg['path'] = filepath
-    cfg = Presets(cfg)
-    mesh = Meshgrid(cfg)
-    return mesh
-
-def test_save_current_state(test_state_video):
+def test_save_current_state(test_state):
     '''test that the data is written to save_state_file'''
-    test_state_video.save_current_state('video1.txt')
-    with open('saved_states/video1.txt', 'r') as file:
+    for _ in range(10):
+        test_state.step(0.01)
+    test_state.save_current_state('test.txt')
+    with open('saved_states/test.txt', 'r') as file:
         data = file.read()
     assert data, 'The file is empty'
 
-def test_load_state(test_state_video):
+def test_load_state():
     '''test that the program loades the saved_state file and updates the amounts'''
-    prior_amount = test_state_video(452).amount
-    test_state_video.save_current_state('video1.txt')
-    test_state_video.load_state('saved_states/video1.txt')
-    post_amount = test_state_video(452).amount
+    cfg = Presets({'demo' : True})
+    mesh = Meshgrid(cfg,Logger("test_meshgrid_demo",'test_meshgrid_demo.log'))
+    test_cell = 352
+    prior_amount = mesh(test_cell).amount
+    mesh.load_state('saved_states/test.txt')
+    post_amount = mesh(test_cell).amount
     assert prior_amount != post_amount, 'Afer laoding the end state, the amount of the value has not changed'
