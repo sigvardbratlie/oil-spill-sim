@@ -5,16 +5,16 @@ import tomllib
 from pathlib import Path
 from src.mesh import Meshgrid
 from src.logger import Logger
-import config
+from src.config import Presets
 
 @pytest.fixture(scope='module')
 def test_state():
-    filepath = 'input'
-    path = Path(".") / 'config' / (filepath + '.toml')
-    with path.open(mode='rb') as fp:
-        cfg = tomllib.load(fp)
-    cfg['path'] = filepath
-    cfg = config.Presets(cfg)
+    # filepath = 'video1'
+    # path = Path(".") / 'examples' / (filepath + '.toml')
+    # with path.open(mode='rb') as fp:
+    #     cfg = tomllib.load(fp)
+    # cfg['path'] = filepath
+    cfg = Presets({'demo' : True})
     msh = Meshgrid(cfg,Logger("test_tri",'test.log'))
     return msh._cells[452]
 

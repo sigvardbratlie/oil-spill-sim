@@ -4,19 +4,19 @@ from src.helperfunctions import *
 import pytest
 import numpy as np
 
-@pytest.mark.parametrize('x,y,exp',[
-    (0.35,0.45,(0.38,-0.35)),
-    (0,0,0),
-    (0.9,0.1,(-0.08,-0.9))
+@pytest.mark.parametrize('x,y,exp', [
+    (-1, -1, (-0.8, 1)),
+    (0, 0, (0, 0)),
+    (1, 1, (0.8, -1))
 ])
 def test_flowfunction(x,y,exp):
     res = flowfunction(x,y)
     assert np.allclose(res,exp)
 
-@pytest.mark.parametrize('p1,p2,p3,exp',[
-                        ((0.63,0.47),(0.64,0.45),(0.65,0.47),0.00019999999999999966),
-                        ((0.26,0.53),(0.27,0.51),(0.28,0.53),0.0002000000000000001),
-                        ((0.76,0.15),(0.77,0.13),(0.78,0.15),0.00019999999999999966),
+@pytest.mark.parametrize('p1,p2,p3,exp', [
+                        ((0, 0), (1, 0), (1, 1), 0.5),
+                        ((0, 0), (0, 0), (0, 0), 0.0),
+                        ((0, 0), (-1, 0), (-1, 1), 0.5),
                          ])
 def test_triangle_area(p1,p2,p3,exp):
     res = calc_triangle_area([p1,p2,p3])
@@ -24,6 +24,7 @@ def test_triangle_area(p1,p2,p3,exp):
 
 @pytest.mark.parametrize('x,y,init_loc,exp',[
     (0.35,0.45,(0.35,0.45),1),
+    (1000,1000,(0.35,0.45),0),
     (0,0,(0.35,0.45),7.68120468520204e-15),
     (0.6,0.5,(0.8,0.6),0.006737946999085449)
 ])

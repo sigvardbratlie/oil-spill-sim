@@ -4,6 +4,7 @@ Module to handle solving of a simulation
 from .mesh import Meshgrid
 from .helperfunctions import linspace
 from .logger import Logger
+from .config import Presets
 
 from pathlib import Path
 
@@ -11,14 +12,13 @@ import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 from matplotlib.patches import Rectangle
 import cv2
-import config
 
 
 class Solver:
     '''
     Class Solver
         params:
-            cfg: config.Presets
+            cfg: Presets
             logger: Logger, default None
 
         methods:
@@ -34,7 +34,7 @@ class Solver:
                 meshgrid state at each iteration
                 creates a plot
     '''
-    def __init__(self, cfg:config.Presets, logger:Logger=None):
+    def __init__(self, cfg:Presets, logger:Logger=None):
         # get logger
         self._logger = logger
         self._cfg = cfg
@@ -100,10 +100,11 @@ class Solver:
         ax[1].clear()
         ax[1].plot(x2, y2)
         ax[1].set_ylim(bottom=0, top=100)
-        ax[1].set_xlabel('Deltatime')
+        ax[1].set_xlabel('Time')
         ax[1].set_ylabel('Total amount in AoI')
         ax[1].set_title('Amount in AoI, over time')
-
+        
+        fig.suptitle(f'Solution for {self._cfg.tomlPath}')
         fig.colorbar(tpc, ax=ax[0])
         return fig
     
@@ -115,6 +116,10 @@ class Solver:
             y2.append(self._mesh.total_amount)
             self._mesh.step(self._cfg.dt)
         
+        self._logger and self._logger.info(
+            f'Amount within {self._cfg.borders} at t={self._cfg.tEnd} is {self._mesh.total_amount}'
+        )
+
         # create output paths
         self._set_output_folder('output')
         fn = self._folder / f'{self._cfg.tomlName}.png'
@@ -152,6 +157,9 @@ class Solver:
 
             self._mesh.step(self._cfg.dt)
         
+        self._logger and self._logger.info(
+            f'Amount within {self._cfg.borders} at t={self._cfg.tEnd} is {self._mesh.total_amount}'
+        )
         cv2.destroyAllWindows()
         video.release()
 

@@ -1,10 +1,4 @@
-# handle earlier python versions
-try:
-    import tomllib
-except ModuleNotFoundError:
-    # import tomli as tomllib
-    pass
-
+import tomllib
 from pathlib import Path
 
 class Presets:
@@ -17,11 +11,10 @@ class Presets:
     '''
     def __init__(self, cfg:dict):
          # SETTINGS
-        self._tStart = cfg.get('settings', {}).get('tStart', 0) #
+        self._tStart = cfg.get('settings', {}).get('tStart', 0.0)#
         self._nSteps= cfg.get('settings', {}).get('nSteps', 50) #
-        self._tEnd = cfg.get('settings', {}).get('tEnd', 0) #
+        self._tEnd = cfg.get('settings', {}).get('tEnd', 0.0) #
         
-        self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
         
         # GEOMETRY
         self._geometry = cfg.get('geometry', {})
@@ -37,25 +30,23 @@ class Presets:
         self._cmap = cfg.get('IO', {}).get('cmap', 'viridis')
         
         # custom
-        self._tomlPath = cfg.get('path') # get the filepath for TOML
+        self._tomlPath = cfg.get('path', 'DEMONSTRATION.toml') # get the filepath for TOML
         self._tomlName = self._tomlPath.split('.')[0]
+        self._demo = cfg.get('demo', False)
 
         # check for inconsistancies
+        self._check_inputs()
         self._inconsistancyCheck()
+
+        self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
 
     def _inconsistancyCheck(self):
         if '.log' not in self.logName:
             self._logName = self.logName.split('.')[0] + '.log'
-
-        if self._dt > 0.02:
-            raise ImportError(
-                f'DeltaT should be lower than 0.02, '\
-                    f'but is {self._dt}. '\
-                        f'increase step size in {self.tomlPath}.')
             
         if self._tStart and not self._restartFile:
             raise ImportError(
-                f'Inconsitancy in TOML config {self._fn}.\n'\
+                f'Inconsitancy in TOML config {self._tomlName}.\n'\
                     'If tStart > 0, a file to load '\
                         'must be provided with: restartFile = Path')
 
@@ -63,6 +54,48 @@ class Presets:
             raise ImportError(
                 f'Inconsistant TOML file {self.tomlPath}\n'\
                     f'tStart can not be larger than tEnd')
+        
+        
+
+
+            
+    def _assert_value(self, value, *types):
+        er = f'Incorrect type in user set configuration.\n' \
+                f'type(<{value}>) not in {types}'
+        assert type(value) in types, er
+
+    def _check_inputs(self):
+        # settings
+        self._assert_value(self._tStart, float, int)
+        self._assert_value(self._tEnd, float, int)
+        self._assert_value(self._nSteps, int)
+        
+        # geometry
+        self._assert_value(self._meshName, str)
+        self._assert_value(self._startPoint, list)
+        for elem in self._startPoint:
+            self._assert_value(elem, float, int)
+        
+        self._assert_value(self.borders, list)
+        for x in self.borders:
+            self._assert_value(x, list)
+            for elem in x:
+                self._assert_value(elem, float, int)
+        
+        # IO
+        self._assert_value(self._writeFrequency, int)
+        self._assert_value(self._save, bool)
+        self._assert_value(self._logName, str)
+        if self.restartFile:
+            self._assert_value(self._restartFile, str)
+        self._assert_value(self._cmap, str)
+        
+        
+        # custom
+        self._assert_value(self._tomlName, str)
+        self._assert_value(self._tomlPath, str)
+        self._assert_value(self._demo, bool)
+        
 
     def __str__(self):
         return f'Config,{self._tomlName}'
@@ -71,6 +104,7 @@ class Presets:
         return self.__str__()
     
     def __iter__(self):
+        '''method to iterate over self, returning only the properties'''
         attr = {a: eval(f'self.{a}') 
                 for a in dir(self) if '_' not in a}
         
@@ -139,6 +173,10 @@ class Presets:
     def tomlName(self):
         return self._tomlName
     
+    @property
+    def demo(self):
+        return self._demo
+    
 
 class Cfg:
     def __init__(self):
@@ -152,13 +190,20 @@ class Cfg:
                 cfg['path'] = path.name
 
                 self._configs.append(Presets(cfg))
+    
+    def not_found(self):
+        raise FileNotFoundError(
+            'No TOML files in specified folder'
+        )
 
     def __iter__(self):
         return iter(self._configs)
 
 
 class All(Cfg):
-    '''Container for all TOML configurations within root tree'''
+    '''Container for all TOML configurations within root tree
+    Searches recursively within root tree.
+    Raises ImportError if no .toml files are found'''
     def __init__(self):
         super().__init__()
         
@@ -167,11 +212,17 @@ class All(Cfg):
             if r'/.' not in str(path)
             ]
         
+        self._paths or self.not_found()
+        
         self.load_tomls()
 
 
+
 class InFolder(Cfg):
-    '''Container for all TOML configurations in specified folder'''
+    '''Container for all TOML configurations in specified folder
+    Param: folderpaht
+    Searches for all .toml files within given folder
+    Raises ImportError if no files are found'''
     def __init__(self, folderpath):
         super().__init__()
         
@@ -185,25 +236,34 @@ class InFolder(Cfg):
 
         self.load_tomls()
         
-    def not_found(self):
-        raise FileNotFoundError(
-            'No TOML files in specified folder'
-        )
 
 
 class File(Cfg):
-    '''Container for configuration in specified TOML file'''
+    '''Container for configuration in specified TOML file
+    Param: filepath
+    Loads .toml file given in filepath
+    Raises ImportError if not found'''
     def __init__(self, filepath):
         super().__init__()
+
+        self.check_file(filepath)
+
+    def check_file(self, filepath):
         path = Path.cwd() / filepath
         
+        # .toml file is found
         if path.is_file():
             self._paths = [path]
+            self.load_tomls()
+        
+        # no default file (input.toml) in root:
+        elif filepath == 'input.toml':
+            self._configs = [Presets({'demo': True})]
+            return
+
+        # request file does not exist
         else:
             raise FileNotFoundError(
-                f'The required file "{filepath}" does not exist in directory {path.parent}'
+                f'The requested file "{path.name}" does not exist in directory {path.parent}'
             )
-        
-        self.load_tomls()
-
 

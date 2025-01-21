@@ -128,16 +128,12 @@ class TriangleCell(Cell):
         self.calculate_velocity()
         self.calculate_area()
 
-    @property
-    def area(self):
-        return self._area
-
     def __str__(self):
         return f'{self._index} TriCell {self.amount}'
 
     def store_neighbour(self, ncell):
         shared_points = []
-        for point in ncell.points:  # iterate thoug points of ngh candidate
+        for point in ncell.points:  # iterate through points of ngh candidate
             if point in self._points:
                 shared_points.append(point.coordinate)
 
@@ -211,7 +207,11 @@ class LineCell(Cell):
         return f'{self._index} LinCell {self.amount}'
 
     def store_neighbour(self, cell):
-        '''Kept for extendability reasons'''
+        '''
+        Abstract method, not implemented.
+        LineCell amount presently do not change.
+        Kept for extendability reasons.
+        '''
         # i = 0  # set counter
         # for point in cell.points:  # iterate throug points in possible ngh
         #     if point in self.points:

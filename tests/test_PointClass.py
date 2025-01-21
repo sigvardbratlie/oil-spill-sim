@@ -1,25 +1,13 @@
 from src.meshObjects import Point
 import pytest
 
-
-@pytest.fixture(scope='module')
-def test_state():
-    x = 0.35
-    y = 0.45
-    idx = 10
-    return Point(idx,x,y)
-
-def test_constructor_x(test_state):
+@pytest.mark.parametrize('index, x, y,exp',[
+                         (0.5,0.35,0.45,(0.5,0.35,0.45)),
+                         (0,0,0,(0,0,0)),
+                         (10,-1,1,(10,-1,1))])
+def test_constructor(index,x,y,exp):
     '''test if the x attribute is being initiated correctly'''
-    assert test_state.x == 0.35, 'x value is not correct'
-
-def test_constructor_y(test_state):
-    '''test if the x attribute is being initiated correctly'''
-    assert test_state.y == 0.45, 'x value is not correct'
-
-def test_constructor_idx(test_state):
-    '''test if the x attribute is being initiated correctly'''
-    assert test_state.index == 10, 'x value is not correct'
-
+    point = Point(index,x,y)
+    assert (point.index,point.x,point.y) == exp, 'x value is not correct'
 
 
