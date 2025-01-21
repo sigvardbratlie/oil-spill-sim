@@ -65,7 +65,7 @@ All settings are optional, but may have constraints. If a parameter is not speci
 
 By default running ```./main.py``` will try to read **input.toml** within **root/**. If no **input.otml** is present, the program will revert to execute a **DEMONSTRATION**, producing a single plot of the default settings. 
 
-If the user provide an input setting that is not of the accepted type, i.e $tStart = some\_string'$, an ```AssertionError``` will be raised. 
+If the user provide an input setting that is not of the accepted type, i.e $tStart = some\_stringß$, an ```AssertionError``` will be raised. 
 
 *NB! User should select tStart, tEnd, and nSteps that satisfy the condition*
 
