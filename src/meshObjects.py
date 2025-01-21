@@ -104,7 +104,7 @@ class Cell(ABC):
         self._amount = value
 
     def __str__(self):
-        return f'{self._index} {self.type} {self.amount}'
+        return f'{self._index}Cell'
 
     def __repr__(self):
         return self.__str__()
@@ -120,7 +120,7 @@ class TriangleCell(Cell):
         index: int
         points: list[Point], len = 3.
     '''
-    def __init__(self, index, points):
+    def __init__(self, index, points: list[Point]):
         super().__init__(index, points)
 
         # init methods
@@ -128,7 +128,10 @@ class TriangleCell(Cell):
         self.calculate_velocity()
         self.calculate_area()
 
-    def store_neighbour(self, ncell):
+    def __str__(self):
+        return f'{self._index} TriCell {self.amount}'
+
+    def store_neighbour(self, ncell:Cell):
         shared_points = []
         for point in ncell.points:  # iterate through points of ngh candidate
             if point in self._points:
@@ -195,12 +198,15 @@ class LineCell(Cell):
         index: int
         points: list[Point], len = 2.
     '''
-    def __init__(self, index: int, points: list):
+    def __init__(self, index: int, points: list[Point]):
         super().__init__(index, points)
 
         self.calculate_centerpoint()
 
-    def store_neighbour(self, cell):
+    def __str__(self):
+        return f'{self._index} LinCell {self.amount}'
+
+    def store_neighbour(self, ncell):
         '''
         Abstract method, not implemented.
         LineCell amount presently do not change.
