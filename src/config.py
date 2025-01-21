@@ -3,7 +3,9 @@ from pathlib import Path
 
 class Presets:
     '''
-    Class to represent all configurations
+    Class to represent all configurations to be 
+    used in the Solver.
+
     Default values are provided.
 
     Instantiation will check for inconsistancies.
@@ -41,6 +43,12 @@ class Presets:
         self._dt = round((self._tEnd - self._tStart) / self._nSteps, 3)
 
     def _inconsistancyCheck(self):
+        '''
+        Runs basic validation of some configuration parameters
+        Raises FileNotFoundError is .msh filepath is incorrect,
+        ImportError if writeFrequency > 0 and no restartFile provided,
+        ImportError if tStart > tEnd.
+        '''
         if '.log' not in self.logName:
             self._logName = self.logName.split('.')[0] + '.log'
 
@@ -61,16 +69,25 @@ class Presets:
                 f'Inconsistant TOML file {self.tomlPath}\n'\
                     f'tStart can not be larger than tEnd')
         
-        
-
-
             
     def _assert_value(self, value, *types):
+        '''
+        Generic method to assert type correctness
+        Params:
+            value: variable to check
+            *types: allowed types
+        Raises
+            AssertionError if type(value) not in types
+        '''
         er = f'Incorrect type in user set configuration.\n' \
                 f'type(<{value}>) not in {types}'
         assert type(value) in types, er
 
     def _check_inputs(self):
+        '''
+        method to validate that the config parameters
+        are of the correct type
+        '''
         # settings
         self._assert_value(self._tStart, float, int)
         self._assert_value(self._tEnd, float, int)
@@ -185,11 +202,16 @@ class Presets:
     
 
 class Cfg:
+    '''Base class for a Configuration Container'''
     def __init__(self):
         self._paths = []
         self._configs = []
     
     def load_tomls(self):
+        '''
+        Method to load all .toml files in _paths container, 
+        pass the resulting dictiorary to a Presets
+        object, and add the Presets object to _configs container'''
         for path in sorted(self._paths):
             with path.open(mode='rb') as fp:
                 cfg = tomllib.load(fp)
