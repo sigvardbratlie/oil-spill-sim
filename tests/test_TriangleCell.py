@@ -18,6 +18,22 @@ def test_state():
     msh = Meshgrid(cfg,Logger("test_tri",'test.log'))
     return msh._cells[452]
 
+def test_store_neighbour_len():
+    points = []
+    for i in range(3):
+        x,y = (np.random.random(),np.random.random())
+        points.append(Point(i,x,y))
+    random_point = Point(0,np.random.random(),np.random.random())
+
+    cell = TriangleCell(0,[points[0],points[1],points[2]])
+    n1 = TriangleCell(1,[points[0],points[1],random_point])
+    n2 = TriangleCell(2,[points[0],random_point,points[2]])
+    n3 = TriangleCell(3,[random_point,points[1],points[2]])
+    ngh = [n1,n2,n3]
+    for n in ngh:
+        cell.store_neighbour(n)
+    assert len(cell.neighbours) == 3,'length of neighbour should be 3'
+
 def test_area_value(test_state):
     '''controll of the calculated value of the area'''
     x = [p.x for p in test_state.points]
