@@ -104,7 +104,7 @@ class Cell(ABC):
         self._amount = value
 
     def __str__(self):
-        return f'{self._index}Cell'
+        return f'{self._index} {self.type} {self.amount}'
 
     def __repr__(self):
         return self.__str__()
@@ -127,9 +127,6 @@ class TriangleCell(Cell):
         self.calculate_centerpoint()
         self.calculate_velocity()
         self.calculate_area()
-
-    def __str__(self):
-        return f'{self._index} TriCell {self.amount}'
 
     def store_neighbour(self, ncell):
         shared_points = []
@@ -202,9 +199,6 @@ class LineCell(Cell):
         super().__init__(index, points)
 
         self.calculate_centerpoint()
-
-    def __str__(self):
-        return f'{self._index} LinCell {self.amount}'
 
     def store_neighbour(self, cell):
         '''
