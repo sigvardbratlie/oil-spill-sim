@@ -43,6 +43,12 @@ class Presets:
     def _inconsistancyCheck(self):
         if '.log' not in self.logName:
             self._logName = self.logName.split('.')[0] + '.log'
+
+        path = Path.cwd() / f'{self.meshName}'
+        if not path.is_file():
+            raise FileNotFoundError(
+                f'The file {path} does not seem to exist.\n'\
+                    f'Please provide correct path to .msh file')
             
         if self._tStart and not self._restartFile:
             raise ImportError(
